@@ -21,19 +21,12 @@
           />
           <span>Online Library</span>
         </a>
-        <div class="nav-links">
-          <a href="index.html">Home</a>
-          <a href="Catalogue.html" class="active" aria-current="page"
-            >Browse Books</a
-          >
-          <a href="borrowed_book.html">My Borrowed Books</a>
-          <a href="Login.html">Login</a>
-          <a href="signUp.html" class="nav-signup">Sign Up</a>
-        </div>
+        <div class="nav-links" id="nav-links"></div>
       </nav>
     </header>
 
-    <main>
+    <p id="page-message" role="status" hidden></p>
+    <main id="catalogue-content">
       <section class="catalogue-hero">
         <div>
           <p class="eyebrow">DISCOVER YOUR NEXT READ</p>
@@ -44,7 +37,7 @@
           </p>
         </div>
         <div class="hero-stat" aria-label="Catalogue summary">
-          <strong>4</strong><span>Books in catalogue</span>
+          <strong id="total-books">0</strong><span>Books in catalogue</span>
         </div>
       </section>
 
@@ -54,21 +47,21 @@
             <p class="eyebrow">REFINE RESULTS</p>
             <h2 id="search-heading">Find a book</h2>
           </div>
-          <form class="search-form" action="Catalogue.html" method="get">
+          <form class="search-form" id="filter-form">
             <div class="form-group">
-              <label for="book-search">Book title</label
+              <label for="title-filter">Book title</label
               ><input
                 type="search"
-                id="book-search"
+                id="title-filter"
                 name="title"
                 placeholder="e.g. The Great Gatsby"
               />
             </div>
             <div class="form-group">
-              <label for="author-search">Author</label
+              <label for="author-filter">Author</label
               ><input
                 type="search"
-                id="author-search"
+                id="author-filter"
                 name="author"
                 placeholder="e.g. Jane Austen"
               />
@@ -80,7 +73,11 @@
                 <option value="fiction">Fiction</option>
                 <option value="self-development">Self-development</option>
                 <option value="business">Business</option>
-                <option value="classic">Classic literature</option>
+                <option value="classic-literature">Classic literature</option>
+                <option value="science">Science</option>
+                <option value="history">History</option>
+                <option value="technology">Technology</option>
+                <option value="finance">Finance</option>
               </select>
             </div>
             <div class="form-group">
@@ -94,7 +91,7 @@
             <button type="submit" class="primary-button">
               Search catalogue
             </button>
-            <a href="Catalogue.html" class="clear-link">Clear all filters</a>
+            <button type="button" class="clear-link" id="clear-filters">Clear all filters</button>
           </form>
         </aside>
 
@@ -102,119 +99,39 @@
           <div class="results-header">
             <div>
               <p class="eyebrow">LIBRARY COLLECTION</p>
-              <h2 id="results-heading">Featured books</h2>
+              <h2 id="results-heading">Book Catalogue</h2>
             </div>
-            <span class="results-count">Showing 4 books</span>
+            <span class="results-count" id="results-count">0 books</span>
           </div>
-
-          <div class="book-grid">
+          <div class="book-grid" id="book-list"></div>
+          <template id="book-card-template">
             <article class="book-card">
-              <div class="book-cover cover-blue" aria-hidden="true">
-                <span>THE<br />GREAT<br />GATSBY</span>
-              </div>
+              <div class="book-cover cover-blue" aria-hidden="true"><span data-field="title"></span></div>
               <div class="book-content">
                 <div class="book-card-topline">
-                  <span class="status available">Available</span
-                  ><span class="category">Classic</span>
+                  <span class="status" data-field="status"></span>
+                  <span class="category" data-field="category"></span>
                 </div>
-                <h3>The Great Gatsby</h3>
-                <p class="author">F. Scott Fitzgerald</p>
-                <p class="description">
-                  A classic story of ambition, love, and the American dream in
-                  the Jazz Age.
-                </p>
+                <h3 data-field="title"></h3>
+                <p class="author" data-field="author"></p>
+                <p class="description" data-field="description"></p>
                 <div class="card-actions">
-                  <a href="book_details.html" class="details-link"
-                    >View details</a
-                  ><a href="borrowed_book.html" class="borrow-button"
-                    >Borrow book</a
-                  >
+                  <a href="book_details.html" class="details-link" data-action="details">View details</a>
+                  <button type="button" class="borrow-button" data-action="borrow">Borrow book</button>
                 </div>
               </div>
             </article>
-            <article class="book-card">
-              <div class="book-cover cover-gold" aria-hidden="true">
-                <span>ATOMIC<br />HABITS</span>
-              </div>
-              <div class="book-content">
-                <div class="book-card-topline">
-                  <span class="status borrowed">Borrowed</span
-                  ><span class="category">Self-development</span>
-                </div>
-                <h3>Atomic Habits</h3>
-                <p class="author">James Clear</p>
-                <p class="description">
-                  A practical guide to building good habits and changing
-                  unhelpful routines.
-                </p>
-                <div class="card-actions">
-                  <a href="book_details.html" class="details-link"
-                    >View details</a
-                  ><span class="borrow-button disabled" aria-disabled="true"
-                    >Currently borrowed</span
-                  >
-                </div>
-              </div>
-            </article>
-            <article class="book-card">
-              <div class="book-cover cover-green" aria-hidden="true">
-                <span>THE<br />ALCHEMIST</span>
-              </div>
-              <div class="book-content">
-                <div class="book-card-topline">
-                  <span class="status available">Available</span
-                  ><span class="category">Fiction</span>
-                </div>
-                <h3>The Alchemist</h3>
-                <p class="author">Paulo Coelho</p>
-                <p class="description">
-                  An inspiring journey about following a dream and listening to
-                  your heart.
-                </p>
-                <div class="card-actions">
-                  <a href="book_details.html" class="details-link"
-                    >View details</a
-                  ><a href="borrowed_book.html" class="borrow-button"
-                    >Borrow book</a
-                  >
-                </div>
-              </div>
-            </article>
-            <article class="book-card">
-              <div class="book-cover cover-purple" aria-hidden="true">
-                <span>RICH DAD<br />POOR DAD</span>
-              </div>
-              <div class="book-content">
-                <div class="book-card-topline">
-                  <span class="status available">Available</span
-                  ><span class="category">Business</span>
-                </div>
-                <h3>Rich Dad Poor Dad</h3>
-                <p class="author">Robert T. Kiyosaki</p>
-                <p class="description">
-                  Lessons about money, investing, and building financial
-                  confidence.
-                </p>
-                <div class="card-actions">
-                  <a href="book_details.html" class="details-link"
-                    >View details</a
-                  ><a href="borrowed_book.html" class="borrow-button"
-                    >Borrow book</a
-                  >
-                </div>
-              </div>
-            </article>
+          </template>
+          <div class="empty-state" id="empty-state" role="status">
+            <h3>No books in the catalogue yet</h3>
+            <p>Books added by the library will appear here.</p>
           </div>
-
-          <div class="empty-state" role="status" hidden>
+          <div class="empty-state" id="no-results" role="status" hidden>
             <div class="empty-icon" aria-hidden="true">&#128269;</div>
             <div>
               <h3>No books match your search</h3>
-              <p>
-                Try a different title, author, category, or availability filter.
-              </p>
+              <p>Try a different title, author, category, or availability filter.</p>
             </div>
-            <a href="Catalogue.html" class="secondary-button">View all books</a>
           </div>
         </section>
       </section>
@@ -223,7 +140,9 @@
     <footer class="footer">
       <p>&copy; 2026 Online Library. Read more. Discover more.</p>
     </footer>
-    <script src="Js/common.js" defer></script>
+    <script src="Js/storage.js" defer></script>
+    <script src="Js/auth.js" defer></script>
+    <script src="Js/nav.js" defer></script>
     <script src="Js/catalogue.js" defer></script>
   </body>
 </html>

@@ -9,24 +9,20 @@
   </head>
 
   <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Primary navigation">
       <a href="admin.html" class="brand">
         <img
           src="images/book-logo-template_23-2149676836.avif"
           alt="Library Logo"
         />
-        <span>Online Library - Admin</span>
+        <span>Online Library</span>
       </a>
 
-      <div class="nav-links">
-        <a href="admin.html">Dashboard</a>
-        <a href="Catalogue.html">Book Catalogue</a>
-        <a href="index.html">Home</a>
-        <a href="Login.html">Logout</a>
-      </div>
+      <div class="nav-links" id="nav-links"></div>
     </nav>
 
-    <section class="admin-container">
+    <p id="page-message" role="status" hidden></p>
+    <main class="admin-container">
       <div class="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
@@ -39,17 +35,17 @@
       <div class="admin-stats">
         <div class="stat-card">
           <h3>Total Books</h3>
-          <p>4</p>
+          <p id="stat-total">0</p>
         </div>
 
         <div class="stat-card">
           <h3>Available Books</h3>
-          <p>3</p>
+          <p id="stat-available">0</p>
         </div>
 
         <div class="stat-card">
           <h3>Borrowed Books</h3>
-          <p>1</p>
+          <p id="stat-borrowed">0</p>
         </div>
       </div>
 
@@ -69,64 +65,40 @@
               </tr>
             </thead>
 
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td>The Great Gatsby</td>
-                <td>F. Scott Fitzgerald</td>
-                <td>Fiction</td>
-                <td><span class="admin-available">Available</span></td>
-                <td>
-                  <a href="book_form.html" class="edit-btn">Edit</a>
-                  <button class="delete-btn">Delete</button>
-                </td>
-              </tr>
-
-              <tr>
-                <td>2</td>
-                <td>Atomic Habits</td>
-                <td>James Clear</td>
-                <td>Self Development</td>
-                <td><span class="admin-available">Available</span></td>
-                <td>
-                  <a href="book_form.html" class="edit-btn">Edit</a>
-                  <button class="delete-btn">Delete</button>
-                </td>
-              </tr>
-
-              <tr>
-                <td>3</td>
-                <td>Rich Dad Poor Dad</td>
-                <td>Robert Kiyosaki</td>
-                <td>Finance</td>
-                <td><span class="admin-borrowed">Borrowed</span></td>
-                <td>
-                  <a href="book_form.html" class="edit-btn">Edit</a>
-                  <button class="delete-btn">Delete</button>
-                </td>
-              </tr>
-
-              <tr>
-                <td>4</td>
-                <td>A Brief History of Time</td>
-                <td>Stephen Hawking</td>
-                <td>Science</td>
-                <td><span class="admin-available">Available</span></td>
-                <td>
-                  <a href="book_form.html" class="edit-btn">Edit</a>
-                  <button class="delete-btn">Delete</button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="book-table-body"></tbody>
           </table>
+          <template id="book-row-template">
+            <tr>
+              <td data-field="id"></td>
+              <td data-field="title"></td>
+              <td data-field="author"></td>
+              <td data-field="category"></td>
+              <td><span data-field="status"></span></td>
+              <td>
+                <a href="book_form.html" class="edit-btn" data-action="edit">Edit</a>
+                <button type="button" class="delete-btn" data-action="delete">Delete</button>
+              </td>
+            </tr>
+          </template>
         </div>
       </div>
-    </section>
+      <div class="empty-state" id="empty-state" role="status">
+        <h2>No books in the catalogue</h2>
+        <p>Add a book to make it available to readers.</p>
+      </div>
+      <dialog id="delete-dialog">
+        <p id="dialog-text"></p>
+        <button type="button" id="dialog-cancel">Cancel</button>
+        <button type="button" id="dialog-confirm">Delete book</button>
+      </dialog>
+    </main>
 
     <footer class="footer">
       <p>&copy; 2026 Online Library. All Rights Reserved.</p>
     </footer>
-    <script src="Js/common.js" defer></script>
+    <script src="Js/storage.js" defer></script>
+    <script src="Js/auth.js" defer></script>
+    <script src="Js/nav.js" defer></script>
     <script src="Js/admin.js" defer></script>
   </body>
 </html>

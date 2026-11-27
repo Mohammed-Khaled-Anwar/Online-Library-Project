@@ -23,16 +23,11 @@
           <span>Online Library</span>
         </a>
 
-        <div class="nav-links">
-          <a href="index.html">Home</a>
-          <a href="Catalogue.html">Browse Books</a>
-          <a href="borrowed_book.html">My Borrowed Books</a>
-          <a href="Login.html">Login</a>
-          <a href="signUp.html" class="nav-signup">Sign Up</a>
-        </div>
+        <div class="nav-links" id="nav-links"></div>
       </nav>
     </header>
 
+    <p id="page-message" role="status" hidden></p>
     <main class="details-page">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="Catalogue.html">Book Catalogue</a>
@@ -40,49 +35,45 @@
         <span aria-current="page">Book Details</span>
       </nav>
 
-      <section class="details-card" aria-labelledby="book-title">
-        <div
-          class="details-cover cover-blue"
-          aria-label="Decorative book cover for The Great Gatsby"
-        >
-          <span>THE<br />GREAT<br />GATSBY</span>
-          <small>F. SCOTT FITZGERALD</small>
+      <div class="empty-state" id="not-found" role="status">
+        <h2>Book not found</h2>
+        <p>The requested book is not available in the catalogue.</p>
+        <a href="Catalogue.html">Back to catalogue</a>
+      </div>
+      <section class="details-card" id="book-detail" aria-labelledby="book-title" hidden>
+        <div class="details-cover cover-blue" id="book-cover" aria-hidden="true">
+          <span data-field="cover-title"></span>
+          <small data-field="cover-author"></small>
         </div>
 
         <div class="details-content">
           <div class="details-topline">
-            <span class="status available">Available</span>
-            <span class="book-id">Book ID: LIB-001</span>
+            <span class="status" id="book-status"></span>
+            <span class="book-id" id="book-id"></span>
           </div>
 
-          <h1 id="book-title">The Great Gatsby</h1>
-          <p class="author">Written by F. Scott Fitzgerald</p>
+          <h1 id="book-title" data-field="title"></h1>
+          <p class="author">Written by <span data-field="author"></span></p>
 
           <div class="book-meta" aria-label="Book information">
-            <div><span>Category</span><strong>Classic literature</strong></div>
+            <div><span>Category</span><strong data-field="category"></strong></div>
             <div>
               <span>Availability</span
-              ><strong class="available-text">Available to borrow</strong>
+              ><strong id="availability-text"></strong>
             </div>
           </div>
 
           <div class="description-section">
             <h2>About this book</h2>
-            <p>
-              Set in the summer of 1922, this classic novel follows Nick
-              Carraway as he enters the world of wealthy Long Island and becomes
-              drawn into Jay Gatsby's mysterious life and impossible love.
-            </p>
+            <p data-field="description"></p>
           </div>
 
           <div class="action-panel">
             <div>
-              <strong>Ready to start reading?</strong>
-              <p>This copy is currently available in the library.</p>
+              <strong id="action-heading"></strong>
+              <p id="action-hint"></p>
             </div>
-            <a href="borrowed_book.html" class="borrow-button"
-              >Borrow this book</a
-            >
+            <button type="button" class="borrow-button" id="action-button"></button>
           </div>
 
           <div class="details-links">
@@ -92,31 +83,14 @@
         </div>
       </section>
 
-      <section
-        class="availability-example"
-        aria-labelledby="availability-example-title"
-      >
-        <div>
-          <p class="eyebrow">PROTOTYPE UI STATE</p>
-          <h2 id="availability-example-title">Unavailable book example</h2>
-          <p>
-            When a book is already borrowed, its status is shown clearly and the
-            borrow action is disabled.
-          </p>
-        </div>
-        <div class="unavailable-action">
-          <span class="status borrowed">Borrowed</span>
-          <span class="disabled-button" aria-disabled="true"
-            >Borrow unavailable</span
-          >
-        </div>
-      </section>
     </main>
 
     <footer class="footer">
       <p>&copy; 2026 Online Library. All Rights Reserved.</p>
     </footer>
-    <script src="Js/common.js" defer></script>
+    <script src="Js/storage.js" defer></script>
+    <script src="Js/auth.js" defer></script>
+    <script src="Js/nav.js" defer></script>
     <script src="Js/book_details.js" defer></script>
   </body>
 </html>
