@@ -22,7 +22,7 @@
     </nav>
 
     <p id="page-message" role="status" hidden></p>
-    <main class="admin-container">
+    <main class="admin-container" hidden>
       <div class="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
@@ -61,6 +61,7 @@
                 <th>Author</th>
                 <th>Category</th>
                 <th>Status</th>
+                <th>Borrower</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -74,6 +75,7 @@
               <td data-field="author"></td>
               <td data-field="category"></td>
               <td><span data-field="status"></span></td>
+              <td data-field="borrower"></td>
               <td>
                 <a href="book_form.html" class="edit-btn" data-action="edit">Edit</a>
                 <button type="button" class="delete-btn" data-action="delete">Delete</button>
@@ -98,6 +100,7 @@
     </footer>
     <script src="Js/storage.js" defer></script>
     <script src="Js/auth.js" defer></script>
+    <script src="Js/validation.js" defer></script>
     <script src="Js/nav.js" defer></script>
     <script src="Js/admin.js" defer></script>
   </body>

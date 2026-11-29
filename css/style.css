@@ -109,3 +109,26 @@ body {
   color: var(--navy-dark);
 }
 
+#page-message {
+  width: min(1120px, calc(100% - 48px));
+  margin: 18px auto 0;
+  padding: 11px 15px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: var(--blue-soft);
+  color: var(--navy-dark);
+  font-size: 13px;
+}
+
+#page-message[data-kind="error"] {
+  border-color: #fecaca;
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+#page-message[data-kind="success"] {
+  border-color: #bbf7d0;
+  background: var(--green-soft);
+  color: var(--green);
+}
+

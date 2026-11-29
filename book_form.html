@@ -22,7 +22,7 @@
     </nav>
 
     <p id="page-message" role="status" hidden></p>
-    <main class="book-form-container">
+    <main class="book-form-container" hidden>
       <div class="book-form-box">
         <h1 id="form-title">Add New Book</h1>
 
@@ -37,6 +37,8 @@
               name="title"
               placeholder="Enter book title"
               required
+              minlength="2"
+              maxlength="100"
             />
           </div>
 
@@ -48,6 +50,8 @@
               name="author"
               placeholder="Enter author name"
               required
+              pattern="[A-Za-z .-]+"
+              title="Use letters, spaces, periods, or hyphens."
             />
           </div>
 
@@ -56,10 +60,12 @@
             <select id="category" name="category" required>
               <option value="">Select Category</option>
               <option>Fiction</option>
+              <option>Self-development</option>
+              <option>Business</option>
+              <option>Classic literature</option>
               <option>Science</option>
               <option>History</option>
               <option>Technology</option>
-              <option>Self Development</option>
               <option>Finance</option>
             </select>
           </div>
@@ -72,6 +78,8 @@
               placeholder="Enter book description"
               rows="4"
               required
+              minlength="20"
+              maxlength="500"
             ></textarea>
           </div>
 
@@ -79,6 +87,11 @@
 
           <a href="admin.html" class="cancel-book-btn"> Cancel </a>
         </form>
+      </div>
+      <div class="empty-state" id="not-found" role="status" hidden>
+        <h2>Book not found</h2>
+        <p>The requested book is not available for editing.</p>
+        <a href="admin.html">Back to dashboard</a>
       </div>
     </main>
 
