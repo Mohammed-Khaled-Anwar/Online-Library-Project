@@ -94,7 +94,7 @@
       LibraryValidation.showMessage("A borrowed book cannot be deleted.", "error");
     } else {
       LibraryStorage.remove("books", book.id);
-      LibraryValidation.showMessage("Book deleted.", "success");
+      LibraryValidation.showMessage("Book deleted successfully.", "success");
     }
     pendingDeleteId = null;
     deleteDialog.close();
