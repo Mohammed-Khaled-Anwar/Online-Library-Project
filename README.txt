@@ -38,6 +38,9 @@ User records contain an ID, username, email, password hash, and role. Passwords
 are not stored as plain text. The project creates a random salt and a SHA-256
 hash using the browser's Web Crypto API. This is an educational, browser-only
 implementation; it is not a substitute for server-side account security.
+localStorage is unsafe for real credentials because anyone with access to the
+browser can read or change stored data through DevTools. In Phase 3, real
+authentication and credential handling will be implemented on a server.
 
 The current login session is kept in sessionStorage for the browser tab. It
 contains the user's ID, username, and role, and is cleared when the user logs
@@ -51,13 +54,29 @@ because the assignment does not define a borrowing duration.
 
 VALIDATION AND CATEGORIES
 
-Forms keep native browser validation enabled and add simple JavaScript checks
-for whitespace-only text and matching password confirmation. Usernames must
-contain 3-20 letters, numbers, or underscores. Passwords must have at least 8
-characters, including uppercase, lowercase, and a number.
+HTML5 validation rules:
+  Sign-up: username is required, 3-20 characters, and must contain only
+  letters, numbers, or underscores. Email is required and must be an email
+  address. Password is required, at least 8 characters, and must contain an
+  uppercase letter, a lowercase letter, and a number. Confirm password is
+  required. The current project assigns the role from the sign-up flow.
+  Login: username and password are required.
+  Book form: title is required and 2-100 characters. Author is required and
+  accepts letters, spaces, periods, and hyphens. Category is required.
+  Description is required and 20-500 characters.
+
+JavaScript validation and rules:
+  Text fields are trimmed and whitespace-only values are rejected. Password
+  confirmation must match the password. Usernames and email addresses must be
+  unique, ignoring case. A new book starts with Available status. Borrowing
+  checks that the book is still available. Returning checks that the logged-in
+  user is the borrower. A borrowed book cannot be deleted.
 
 The available categories are Fiction, Self-development, Business, Classic
 literature, Science, History, Technology, and Finance.
+
+When the search form is submitted with no filters, the catalogue shows all
+books.
 
 LIMITATIONS
 

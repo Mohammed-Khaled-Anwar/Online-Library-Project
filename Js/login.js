@@ -11,6 +11,11 @@
   var messageCode = new URLSearchParams(window.location.search).get("message");
   if (messageCode === "login-required") {
     LibraryValidation.showMessage("Please log in to continue.", "info");
+  } else if (messageCode === "account-created") {
+    LibraryValidation.showMessage(
+      "Account created successfully. Please log in.",
+      "success"
+    );
   }
 
   form.addEventListener("input", function () {

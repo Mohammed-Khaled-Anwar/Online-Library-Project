@@ -49,14 +49,13 @@
 
     try {
       var passwordHash = await LibraryAuth.hashPassword(password);
-      var user = LibraryStorage.insert("users", {
+      LibraryStorage.insert("users", {
         username: username,
         email: email,
         password: passwordHash,
         role: role,
       });
-      LibraryAuth.setSession(user);
-      window.location.href = role === "admin" ? "admin.html" : "Catalogue.html";
+      window.location.href = "Login.html?message=account-created";
     } catch (error) {
       LibraryValidation.showMessage(
         "Your account could not be saved. Open this project through localhost and try again.",

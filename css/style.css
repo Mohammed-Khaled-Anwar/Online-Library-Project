@@ -85,6 +85,25 @@ body {
   color: var(--gold);
 }
 
+.nav-username {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+form input:not([type="radio"]):valid,
+form select:valid,
+form textarea:valid {
+  border-color: var(--green);
+}
+
+form input:not([type="radio"]):invalid,
+form select:invalid,
+form textarea:invalid {
+  border-color: var(--red);
+}
+
 .footer {
   padding: 22px 24px;
   background: var(--navy-dark);

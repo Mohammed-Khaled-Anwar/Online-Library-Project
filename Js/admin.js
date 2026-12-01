@@ -77,7 +77,8 @@
     }
 
     pendingDeleteId = book.id;
-    dialogText.textContent = 'Delete "' + book.title + '" permanently?';
+    dialogText.textContent =
+      'Delete "' + book.title + '" permanently? This action cannot be undone.';
     deleteDialog.showModal();
   });
 

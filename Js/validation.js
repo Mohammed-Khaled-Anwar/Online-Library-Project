@@ -20,7 +20,10 @@
         }
       }
       field.addEventListener("input", checkField);
+      field.addEventListener("change", checkField);
       checkField();
+
+      form.addEventListener("submit", checkField);
     });
   }
 
@@ -39,6 +42,9 @@
 
     password.addEventListener("input", checkMatch);
     confirmation.addEventListener("input", checkMatch);
+    password.addEventListener("change", checkMatch);
+    confirmation.addEventListener("change", checkMatch);
+    form.addEventListener("submit", checkMatch);
     checkMatch();
   }
 

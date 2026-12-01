@@ -21,6 +21,13 @@
     links.push({ text: "Log out", href: "#", action: "logout" });
   }
 
+  if (user) {
+    var username = document.createElement("span");
+    username.className = "nav-username";
+    username.textContent = "Welcome, " + user.username;
+    container.appendChild(username);
+  }
+
   links.forEach(function (linkInfo) {
     var link = document.createElement("a");
     link.href = linkInfo.href;
