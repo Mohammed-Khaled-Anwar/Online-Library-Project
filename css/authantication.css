@@ -46,6 +46,13 @@
   font-weight: 700;
 }
 
+.role-hint {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .form-group input {
   width: 100%;
   min-height: 43px;

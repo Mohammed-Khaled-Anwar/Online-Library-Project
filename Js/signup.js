@@ -28,10 +28,10 @@
     var username = form.elements.username.value;
     var email = form.elements.email.value;
     var password = form.elements.password.value;
-    var role = form.elements.role.value;
     var users = LibraryStorage.getAll("users");
     var normalizedUsername = username.toLowerCase();
     var normalizedEmail = email.toLowerCase();
+    var role = normalizedEmail.includes("@admin") ? "admin" : "user";
     var duplicate = users.find(function (user) {
       return user.username.toLowerCase() === normalizedUsername ||
         user.email.toLowerCase() === normalizedEmail;
