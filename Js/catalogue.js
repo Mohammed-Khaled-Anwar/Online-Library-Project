@@ -34,13 +34,18 @@
       card.querySelector('[data-field="description"]').textContent = book.description;
 
       var status = card.querySelector('[data-field="status"]');
-      status.textContent = book.status;
+      var borrowedByCurrentUser = book.status === "Borrowed" &&
+        Number(book.borrowedBy) === Number(user.id);
+      status.textContent = borrowedByCurrentUser ? "Borrowed by you" : book.status;
       status.classList.add(book.status === "Available" ? "available" : "borrowed");
 
       card.querySelector('[data-action="details"]').href = detailsUrl(book.id);
       var borrowButton = card.querySelector('[data-action="borrow"]');
       borrowButton.dataset.bookId = String(book.id);
-      if (book.status !== "Available") {
+      if (borrowedByCurrentUser) {
+        borrowButton.dataset.action = "return";
+        borrowButton.textContent = "Return book";
+      } else if (book.status !== "Available") {
         borrowButton.disabled = true;
         borrowButton.classList.add("disabled");
         borrowButton.textContent = "Already borrowed";
@@ -79,19 +84,27 @@
   });
 
   list.addEventListener("click", function (event) {
-    var button = event.target.closest('[data-action="borrow"]');
+    var button = event.target.closest('[data-action="borrow"], [data-action="return"]');
     if (!button || button.disabled) return;
 
-    var result = LibraryStorage.borrowBook(button.dataset.bookId, user.id);
+    var isReturning = button.dataset.action === "return";
+    var result = isReturning
+      ? LibraryStorage.returnBook(button.dataset.bookId, user.id)
+      : LibraryStorage.borrowBook(button.dataset.bookId, user.id);
     if (!result.success) {
       LibraryValidation.showMessage(
-        result.reason === "unavailable"
-          ? "This book has just been borrowed by someone else."
-          : "This book is no longer in the catalogue.",
+        isReturning
+          ? "You can only return a book borrowed by your account."
+          : result.reason === "unavailable"
+            ? "This book has just been borrowed by someone else."
+            : "This book is no longer in the catalogue.",
         "error"
       );
     } else {
-      LibraryValidation.showMessage("Book borrowed successfully.", "success");
+      LibraryValidation.showMessage(
+        isReturning ? "Book returned successfully." : "Book borrowed successfully.",
+        "success"
+      );
     }
     applyFilters();
   });

@@ -47,7 +47,7 @@
       var borrower = users.find(function (user) {
         return Number(user.id) === Number(book.borrowedBy);
       });
-      row.querySelector('[data-field="borrower"]').textContent = borrower ? borrower.username : "—";
+      row.querySelector('[data-field="borrower"]').textContent = borrower ? borrower.username : "Not borrowed Yet";
       var editLink = row.querySelector('[data-action="edit"]');
       editLink.href = editUrl(book.id);
       var deleteButton = row.querySelector('[data-action="delete"]');

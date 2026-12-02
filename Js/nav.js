@@ -39,7 +39,7 @@
       link.addEventListener("click", function (event) {
         event.preventDefault();
         LibraryAuth.clearSession();
-        window.location.href = "index.html?message=logged-out";
+        window.location.href = "Login.html?message=logged-out";
       });
     }
     container.appendChild(link);

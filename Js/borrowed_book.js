@@ -32,7 +32,6 @@
       card.querySelector('[data-field="author"]').textContent = book.author;
       card.querySelector('[data-field="category"]').textContent = book.category;
       card.querySelector('[data-field="borrow-date"]').textContent = displayDate(book.borrowDate);
-      card.querySelector('[data-field="due-date"]').textContent = "Not specified";
       var button = card.querySelector('[data-action="return"]');
       button.dataset.bookId = String(book.id);
       list.appendChild(card);

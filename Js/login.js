@@ -16,6 +16,8 @@
       "Account created successfully. Please log in.",
       "success"
     );
+  } else if (messageCode === "logged-out") {
+    LibraryValidation.showMessage("You have been logged out.", "success");
   }
 
   form.addEventListener("input", function () {

@@ -24,6 +24,10 @@
       'input[name="username"], input[name="email"]'
     );
     if (!form.reportValidity()) return;
+    if (form.elements.password.value !== form.elements.confirm_password.value) {
+      form.elements.confirm_password.focus();
+      return;
+    }
 
     var username = form.elements.username.value;
     var email = form.elements.email.value;
@@ -31,7 +35,7 @@
     var users = LibraryStorage.getAll("users");
     var normalizedUsername = username.toLowerCase();
     var normalizedEmail = email.toLowerCase();
-    var role = normalizedEmail.includes("@admin") ? "admin" : "user";
+    var role = form.elements.role.value;
     var duplicate = users.find(function (user) {
       return user.username.toLowerCase() === normalizedUsername ||
         user.email.toLowerCase() === normalizedEmail;

@@ -2,16 +2,6 @@
   "use strict";
 
   var sessionKey = "ol_session";
-  var tabKey = "ol_session_tab_id";
-
-  var tabId = window.name;
-  if (!tabId || tabId.indexOf("ol_tab_") !== 0) {
-    tabId = "ol_tab_" + Date.now() + "_" + Math.random().toString(16).slice(2);
-    window.name = tabId;
-  }
-  var storedTabId = sessionStorage.getItem(tabKey);
-  if (storedTabId && storedTabId !== tabId) sessionStorage.removeItem(sessionKey);
-  sessionStorage.setItem(tabKey, tabId);
 
   function getSession() {
     var saved;

@@ -1,12 +1,45 @@
 (function () {
   "use strict";
 
+  var messageTimer = null;
+  var animationTimer = null;
+  var hideTimer = null;
+  var messageDurationSeconds = 3;
+
   function showMessage(message, kind) {
     var messageElement = document.getElementById("page-message");
     if (!messageElement) return;
+
+    if (messageTimer) window.clearTimeout(messageTimer);
+    if (animationTimer) window.clearTimeout(animationTimer);
+    if (hideTimer) window.clearTimeout(hideTimer);
+    messageElement.classList.remove("is-hiding");
+
+    if (!message) {
+      messageElement.classList.remove("is-visible");
+      messageElement.classList.remove("is-hiding");
+      messageElement.hidden = true;
+      messageElement.textContent = "";
+      return;
+    }
+
     messageElement.textContent = message;
     messageElement.dataset.kind = kind || "info";
-    messageElement.hidden = !message;
+    messageElement.classList.remove("is-visible");
+    messageElement.hidden = false;
+
+    animationTimer = window.setTimeout(function () {
+      messageElement.classList.add("is-visible");
+    }, 20);
+
+    messageTimer = window.setTimeout(function () {
+      messageElement.classList.remove("is-visible");
+      messageElement.classList.add("is-hiding");
+      hideTimer = window.setTimeout(function () {
+        messageElement.hidden = true;
+        messageElement.classList.remove("is-hiding");
+      }, 320);
+    }, messageDurationSeconds * 1000);
   }
 
   function initializeWhitespaceChecks(form, selector) {
@@ -30,14 +63,13 @@
   function initializePasswordMatch(form) {
     var password = form.querySelector('[name="password"]');
     var confirmation = form.querySelector('[name="confirm_password"]');
+    var errorMessage = document.getElementById("password-match-error");
     if (!password || !confirmation) return;
 
     function checkMatch() {
-      if (confirmation.value && password.value !== confirmation.value) {
-        confirmation.setCustomValidity("Passwords do not match.");
-      } else {
-        confirmation.setCustomValidity("");
-      }
+      var passwordsDiffer = confirmation.value && password.value !== confirmation.value;
+      if (errorMessage) errorMessage.hidden = !passwordsDiffer;
+      confirmation.setAttribute("aria-invalid", String(Boolean(passwordsDiffer)));
     }
 
     password.addEventListener("input", checkMatch);

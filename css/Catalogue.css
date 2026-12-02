@@ -235,6 +235,12 @@ h1 {
   text-align: center;
 }
 
+.book-cover span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .cover-blue {
   background: linear-gradient(150deg, #1d4ed8, #172554);
 }
@@ -251,6 +257,7 @@ h1 {
 .book-content {
   display: grid;
   grid-template-rows: auto auto auto 1fr auto;
+  min-width: 0;
   padding: 18px;
 }
 
@@ -287,6 +294,7 @@ h1 {
 }
 
 .book-content h3 {
+  overflow-wrap: anywhere;
   color: var(--navy-dark);
   font-size: 19px;
   line-height: 1.2;

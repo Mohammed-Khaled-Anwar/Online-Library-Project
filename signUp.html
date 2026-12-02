@@ -56,7 +56,21 @@
           </div>
 
           <div class="form-group">
-            <label for="signup-password">Password</label>
+            <label>Account Type</label>
+            <div class="role-options">
+              <label for="role-user">
+                <input type="radio" id="role-user" name="role" value="user" checked required />
+                User
+              </label>
+              <label for="role-admin">
+                <input type="radio" id="role-admin" name="role" value="admin" />
+                Admin
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
             <input
               type="password"
               id="password"
@@ -76,8 +90,13 @@
               id="confirm-password"
               name="confirm_password"
               placeholder="Confirm your password"
+              aria-describedby="password-match-error"
+              aria-invalid="false"
               required
             />
+            <small id="password-match-error" class="field-error" role="alert" hidden>
+              Passwords do not match.
+            </small>
           </div>
 
           <button type="submit" class="login-button">Create Account</button>

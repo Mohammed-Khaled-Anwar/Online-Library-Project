@@ -100,6 +100,12 @@
   text-align: center;
 }
 
+.borrowed-cover span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .cover-blue {
   background: linear-gradient(150deg, #1d4ed8, #172554);
 }
@@ -148,6 +154,7 @@
 }
 
 .borrowed-info h2 {
+  overflow-wrap: anywhere;
   color: var(--navy-dark);
   font-size: 21px;
   line-height: 1.2;
@@ -162,7 +169,7 @@
 
 .book-dates {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin: 20px 0;
   padding: 12px 0;

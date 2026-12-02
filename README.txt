@@ -1,89 +1,104 @@
 ONLINE LIBRARY - PHASE 2
+IS231 Web Technology, 2026-2027, First Semester - Project 2
 
-RUNNING THE PROJECT
+1. RUNNING THE PROJECT
 
-This is a static HTML, CSS, and JavaScript project. For the most reliable
-browser behavior, open the project through a local web server:
+Plain HTML, CSS, and JavaScript. No libraries. Run it through a local server
+(password hashing needs the browser's Web Crypto API, which works on localhost):
+  Windows: py -m http.server 8000      macOS/Linux: python3 -m http.server 8000
+Then open http://localhost:8000/ (an editor Live Server works too).
 
-1. Open a terminal in this project folder.
-2. On Windows, run: py -m http.server 8000
-   On macOS/Linux, run: python3 -m http.server 8000
-3. Open http://localhost:8000/ in a browser.
+2. STORAGE
 
-An already-installed editor live server can also be used. No packages or
-external libraries are required. The project was also checked from Chrome's
-file view; localhost is recommended because browser cryptography support can
-depend on the browser context.
+localStorage (one key per table, JSON arrays):
+  ol_users, ol_books, plus ol_user_id_counter and ol_book_id_counter
+sessionStorage (cleared on logout and when the tab closes):
+  ol_session = { id, username, role }   (no password)
 
-GETTING STARTED
+Record fields:
+  users: id, username, email, password (salt:SHA-256 hash), role (user/admin)
+  books: id, title, author, category, description, status (Available/Borrowed),
+         borrowedBy (user id or null), borrowDate (or null), createdBy (admin id)
 
-There are no preloaded users or books. Use Sign up to create an account and
-choose User or Admin. A User can browse, search, borrow, return, and view their
-own borrowed books. An Admin can add, edit, and delete books and view borrowing
-status. To create the initial catalogue, sign up as an Admin and add books.
+Ids come from the counters, so an id is never reused after a delete. The admin
+list finds the borrower's username by looking up borrowedBy.
+storage.js: getAll, getById, insert, update, remove, find (returns all matches).
+auth.js: setSession, getSession, clearSession, requireLogin, requireRole.
+No page script calls localStorage directly.
 
-DATA AND SESSIONS
+3. PASSWORDS
 
-The browser stores data for this project in localStorage. Records remain after
-refreshing the page in that browser. User and book IDs are numeric and are
-assigned using counters that continue increasing after a record is deleted.
+Passwords are never saved as plain text: a random salt is added and the result
+is hashed with SHA-256 (Web Crypto API); login compares hashes. localStorage is
+unsafe for real credentials because anyone can read or change it in DevTools.
+Phase 3 will handle authentication properly on a server.
 
-The storage keys are:
-  ol_users             User records
-  ol_books             Book records
-  ol_user_id_counter   Next user ID
-  ol_book_id_counter   Next book ID
+4. SESSIONS AND NAVIGATION
 
-User records contain an ID, username, email, password hash, and role. Passwords
-are not stored as plain text. The project creates a random salt and a SHA-256
-hash using the browser's Web Crypto API. This is an educational, browser-only
-implementation; it is not a substitute for server-side account security.
-localStorage is unsafe for real credentials because anyone with access to the
-browser can read or change stored data through DevTools. In Phase 3, real
-authentication and credential handling will be implemented on a server.
+Login goes to Catalogue.html (User) or admin.html (Admin). Logout clears the
+session and goes to Login.html with a message. Every protected page runs its
+guard first and keeps its content hidden until it passes: a guest goes to
+Login, and a user opening a page of the other role is sent to their own home
+page. A logged-in user opening Login or Sign-up is sent to their home page.
+nav.js builds one navbar from the session role. Stored text is inserted with
+textContent only.
 
-The current login session is kept in sessionStorage for the browser tab. It
-contains the user's ID, username, and role, and is cleared when the user logs
-out. The role used for access checks is read again from the stored user record.
+5. VALIDATION
 
-Book records contain an ID, title, author, category, description, status,
-borrower ID, borrow date, and the creating admin's ID. Editing changes the book
-details while preserving its ID and creator. A borrowed book cannot be deleted
-or returned by a different user. The due date is displayed as "Not specified"
-because the assignment does not define a borrowing duration.
+HTML5 attributes do the format checks (no novalidate). JavaScript only adds what
+attributes cannot do. Every text field is trimmed before saving and
+whitespace-only values are rejected.
 
-VALIDATION AND CATEGORIES
+Sign-up
+  HTML5: username required, 3-20 chars, pattern [A-Za-z0-9_]+ with title; email
+    type email, required; role required radio (User / Administrator); password
+    required, min 8, pattern for upper + lower + digit with title; confirm
+    password required.
+  JS: confirm equals password (re-checked when either field changes, submit
+    blocked on mismatch); username unique and email unique, ignoring case.
+Login
+  HTML5: username and password required.
+  JS: must match a stored user; one generic message, "Invalid username or
+    password.", for any wrong combination.
+Add / Edit Book (admin)
+  HTML5: title required, 2-100; author required, pattern [A-Za-z .-]+ with
+    title; category required select (Fiction, Self-development, Business,
+    Classic literature, Science, History, Technology, Finance); description
+    required, 20-500.
+  JS: status is not a form field; new books are saved as Available. Editing
+    (?id=) pre-fills the form and keeps id, creator, status, and borrower. An
+    unknown id shows "Book not found".
+Search (catalogue)
+  HTML5: search inputs for title and author, selects for category and status.
+  JS: trimmed, case-insensitive, partial match. All filters combine. Shows the
+    result count, an empty-state message, a no-results message, and a clear
+    button.
 
-HTML5 validation rules:
-  Sign-up: username is required, 3-20 characters, and must contain only
-  letters, numbers, or underscores. Email is required and must be an email
-  address. Password is required, at least 8 characters, and must contain an
-  uppercase letter, a lowercase letter, and a number. Confirm password is
-  required. The current project assigns the role from the sign-up flow.
-  Login: username and password are required.
-  Book form: title is required and 2-100 characters. Author is required and
-  accepts letters, spaces, periods, and hyphens. Category is required.
-  Description is required and 20-500 characters.
+6. BORROW, RETURN, DELETE
 
-JavaScript validation and rules:
-  Text fields are trimmed and whitespace-only values are rejected. Password
-  confirmation must match the password. Usernames and email addresses must be
-  unique, ignoring case. A new book starts with Available status. Borrowing
-  checks that the book is still available. Returning checks that the logged-in
-  user is the borrower. A borrowed book cannot be deleted.
+Borrow re-checks the status at click time, then saves Borrowed, the user's id,
+and the date. Return clears them and works only for the user who borrowed the
+book; both checks are inside the storage functions. The catalogue, details
+page, and My Borrowed Books all read the same record.
+Delete on an Available book opens a dialog naming the book, saying it will be
+deleted permanently and cannot be undone, with Cancel and Delete. A Borrowed
+book cannot be deleted: the admin sees a message and no dialog opens (the status
+is checked again on confirm). Admins can edit text fields but never the status
+or borrower.
 
-The available categories are Fiction, Self-development, Business, Classic
-literature, Science, History, Technology, and Finance.
+7. ASSUMPTIONS
 
-When the search form is submitted with no filters, the catalogue shows all
-books.
-
-LIMITATIONS
-
-This project has no server or database. localStorage is limited to the current
-browser and device, and a person with access to browser developer tools can
-change stored data. Role checks in a client-only project are for assignment
-demonstration and do not provide production-grade security. A real service
-should create and verify accounts and permissions on a trusted server.
-
-There is no configured borrowing period, so no due date is calculated.
+1. No preloaded data. Demo accounts come from the sign-up form; sign up as an
+   Administrator to add the first books.
+2. The role is chosen at sign-up. Anyone can pick Administrator (accepted for
+   this educational project).
+3. All administrators share one catalogue and can edit or delete any book;
+   createdBy is still stored.
+4. Each book record is one borrowable copy, borrowed by one user at a time.
+5. An empty search shows every book. The clear button also shows every book.
+6. Category and availability filters are extra filters; all filters combine.
+7. Usernames and emails are compared ignoring case.
+8. Data lives in one browser's localStorage. The session ends when the tab
+   closes or the user logs out.
+9. Role and permission checks are for demonstration only and are not
+   production security.
