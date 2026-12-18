@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home | Online Library{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/home.css' %}" />
+{% endblock %}
+
+{% block content %}
+  <div class="home-main">
+    <section class="welcome-section" aria-labelledby="welcome-title">
+      <div>
+        <p class="eyebrow">YOUR DIGITAL READING SPACE</p>
+        <h1 id="welcome-title">Welcome to the Online Library</h1>
+        <p class="welcome-text">
+          Find your next great read, explore our collection, and keep track of
+          the books you borrow.
+        </p>
+        <div class="home-actions">
+          {% if user.is_authenticated and user.role == "admin" %}
+            <a href="{% url 'manage_books' %}" class="home-primary-button">Manage books</a>
+          {% else %}
+            <a href="{% url 'catalogue' %}" class="home-primary-button">Browse books</a>
+          {% endif %}
+          {% if not user.is_authenticated %}
+            <a href="{% url 'signup' %}" class="home-secondary-button">Create an account</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="welcome-note">
+        <span class="note-icon" aria-hidden="true">&#10022;</span>
+        <div>
+          <strong>Read. Discover. Grow.</strong>
+          <p>A simple place to manage your reading list.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <p class="eyebrow">LIBRARY FEATURES</p>
+        <h2 id="features-title">Everything you need to read more</h2>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-number">01</span>
+          {% if user.is_authenticated and user.role == "admin" %}
+            <h3>Manage the library</h3>
+            <p>Review the catalogue and manage the library collection.</p>
+            <a href="{% url 'manage_books' %}">Manage books &rarr;</a>
+          {% else %}
+            <h3>Browse the catalogue</h3>
+            <p>Search books by title, author, category, or availability.</p>
+            <a href="{% url 'catalogue' %}">Explore books &rarr;</a>
+          {% endif %}
+        </article>
+        <article class="feature-card">
+          <span class="feature-number">02</span>
+          {% if user.is_authenticated and user.role == "admin" %}
+            <h3>Add books</h3>
+            <p>Add new books to the library collection.</p>
+            <a href="{% url 'book_create' %}">Add a book &rarr;</a>
+          {% else %}
+            <h3>Borrow with ease</h3>
+            <p>Open book details and borrow an available copy.</p>
+            <a href="{% url 'catalogue' %}">Find a book &rarr;</a>
+          {% endif %}
+        </article>
+        <article class="feature-card">
+          <span class="feature-number">03</span>
+          {% if user.is_authenticated and user.role == "admin" %}
+            <h3>Maintain the collection</h3>
+            <p>Edit book information and review borrowing status.</p>
+            <a href="{% url 'manage_books' %}">Review books &rarr;</a>
+          {% else %}
+            <h3>Track your books</h3>
+            <p>View your borrowed books, borrow dates, and return options in one place.</p>
+            <a href="{% url 'my_books' %}">View borrowed books &rarr;</a>
+          {% endif %}
+        </article>
+      </div>
+    </section>
+  </div>
+{% endblock %}

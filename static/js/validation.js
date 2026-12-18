@@ -60,9 +60,17 @@
     });
   }
 
-  function initializePasswordMatch(form) {
-    var password = form.querySelector('[name="password"]');
-    var confirmation = form.querySelector('[name="confirm_password"]');
+  function initializePasswordMatch(
+    form,
+    passwordName,
+    confirmationName
+  ) {
+    var passwordFieldName = passwordName || "password";
+    var confirmationFieldName = confirmationName || "confirm_password";
+    var password = form.querySelector('[name="' + passwordFieldName + '"]');
+    var confirmation = form.querySelector(
+      '[name="' + confirmationFieldName + '"]'
+    );
     var errorMessage = document.getElementById("password-match-error");
     if (!password || !confirmation) return;
 

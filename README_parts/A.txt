@@ -1,0 +1,93 @@
+# Member A - Foundation and Book Entry
+
+## Responsibilities completed
+
+Member A implemented the Django foundation, database models, shared project
+structure, shared layout, home page, and administrator book-entry workflow.
+
+## Project foundation
+
+- Created the Django project with `config`, `accounts`, and `library`.
+- Configured SQLite as the project database.
+- Added root `templates/` and `static/` directories.
+- Set `accounts.User` as the custom authentication model.
+- Added session expiry at browser close and the named login URL.
+- Added shared message tags and the password-validator setting reference.
+- Moved the Phase 2 pages, CSS, JavaScript, and image assets into Django
+  locations.
+- Removed the retired browser-storage, browser-authentication, navigation, and
+  home scripts.
+
+## Database models
+
+### User
+
+`accounts.User` extends Django's `AbstractUser` and adds the roles `user` and
+`admin`. New users default to the `user` role.
+
+### Book
+
+`library.Book` stores the title, author, category, description, availability
+status, borrower, borrow date, and creating user. Title, author, and
+description rules are enforced by model validators. Borrower deletion is
+uses `PROTECT` so a user with borrowed books cannot be deleted accidentally, while
+the creating user uses `SET_NULL` so books remain available if their creator
+is removed. These choices preserve borrowing history and prevent orphaned
+borrower references.
+
+Status, borrower, borrow date, and creator are system-managed fields and are
+never included in `BookForm`.
+
+## Shared access control
+
+- `role_required("user")` and `role_required("admin")` protect role-specific
+  views.
+- Guests are redirected to login.
+- Authenticated users with the wrong role are redirected to their own home
+  page with an error message.
+- `home_url_name(user)` returns `catalogue` for users and `manage_books` for
+  admins.
+
+## Book-entry workflow
+
+Administrators use the following named URLs:
+
+- `book_create`: `/manage/books/new/`
+- `book_edit`: `/manage/books/<int:pk>/edit/`
+
+The workflow validates all submitted data through `BookForm`. New books are
+created as `Available`, with no borrower or borrow date, and the logged-in
+administrator is stored as `created_by`. Editing changes only the four user
+editable fields and preserves the system-managed fields.
+
+The form uses Django CSRF protection, server-side errors, HTML validation
+attributes, and the shared client-side validation JavaScript. The browser
+validation is only user feedback; the server validation remains authoritative.
+
+## Testing
+
+Run the Member A tests with:
+
+```text
+python manage.py test library.tests.test_entry
+```
+
+The tests cover model rules, form rules, protected fields, create and edit
+behavior, role access, managed-field preservation, and missing-book handling.
+
+The project health check can be run with:
+
+```text
+python manage.py check
+```
+
+## Assumptions
+
+- The database is SQLite as required by Phase 3.
+- `db.sqlite3` is local development data and is ignored by Git.
+- Member B implements the password-validator class referenced by settings.
+- Member B and Member C provide the named account, catalogue, and management
+  URLs used by the shared templates and redirects.
+- A Django superuser is intended for `/admin/` inspection. The project role
+  used by the application pages is still controlled separately by the
+  `role` field; a demo administrator should have `role="admin"`.
