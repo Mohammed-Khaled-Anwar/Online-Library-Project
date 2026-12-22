@@ -96,8 +96,14 @@ message that owner instead of editing the file directly.
 | `static/js/book_form.js` | A |
 | `static/js/signup.js` | B |
 | `static/js/login.js` | B |
-| `static/js/catalogue.js` | C |
-| `static/js/book_details.js` | C |
-| `static/js/borrowed_book.js` | C |
 | `static/js/admin.js` | C |
 | `static/images/*` | A |
+
+## Notes after integration
+
+- `static/js/catalogue.js`, `book_details.js` and `borrowed_book.js` were Phase 2
+  scripts that used the retired browser storage. They were deleted: the pages
+  now render on the server and need no script except `admin.js` (delete dialog).
+- `static/js/validation.js` was extended by A: `initializePasswordMatch` accepts
+  optional field names and reports a mismatch with `setCustomValidity`.
+  The function names are unchanged.

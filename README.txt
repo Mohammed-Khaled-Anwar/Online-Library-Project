@@ -20,23 +20,44 @@ structure, shared layout, home page, and administrator book-entry workflow.
 
 ## Database models
 
-### User
+### accounts.User (extends AbstractUser)
 
-`accounts.User` extends Django's `AbstractUser` and adds the roles `user` and
-`admin`. New users default to the `user` role.
+| Field | Type and rule |
+|---|---|
+| (all AbstractUser fields) | username, email, password (hashed), is_staff, ... |
+| role | CharField with TextChoices: `user` (default) or `admin` |
 
-### Book
+`__str__` shows the username and role. `AUTH_USER_MODEL = 'accounts.User'` was set
+before the first migration.
 
-`library.Book` stores the title, author, category, description, availability
-status, borrower, borrow date, and creating user. Title, author, and
-description rules are enforced by model validators. Borrower deletion
-uses `PROTECT` so a user with borrowed books cannot be deleted accidentally, while
-the creating user uses `SET_NULL` so books remain available if their creator
-is removed. These choices preserve borrowing history and prevent orphaned
-borrower references.
+### library.Book (one row = one borrowable copy)
 
-Status, borrower, borrow date, and creator are system-managed fields and are
-never included in `BookForm`.
+| Field | Type, validators and rule |
+|---|---|
+| id | automatic primary key (the system-generated Book ID) |
+| title | CharField(max_length=100), MinLengthValidator(2) |
+| author | CharField(max_length=100), RegexValidator: letters, spaces, dots, hyphens |
+| category | CharField with TextChoices: Fiction, Self-development, Business, Classic literature, Science, History, Technology, Finance |
+| description | TextField(max_length=500), MinLengthValidator(20) |
+| status | CharField with TextChoices `Available` (default) or `Borrowed` |
+| borrowed_by | ForeignKey(User), null, on_delete=PROTECT, related_name `borrowed_books` |
+| borrow_date | DateTimeField, null |
+| created_by | ForeignKey(User), null, on_delete=SET_NULL, related_name `created_books` |
+
+`__str__` shows the title. A database CheckConstraint
+(`book_status_borrower_consistent`) guarantees that a book is Borrowed only
+when it has a borrower and Available only when it has none, whichever code
+writes the data.
+
+on_delete choices:
+
+- `borrowed_by` uses PROTECT: a user who still holds a borrowed book cannot be
+  deleted by accident, so a Borrowed book never points at a missing user.
+- `created_by` uses SET_NULL: books must survive when the administrator who
+  added them is removed; only the "created by" information is lost.
+
+Status, borrower, borrow date and creator are system-managed fields and are
+never included in `BookForm`. Both models are registered in `admin.py`.
 
 ## Shared access control
 
@@ -59,6 +80,20 @@ The workflow validates all submitted data through `BookForm`. New books are
 created as `Available`, with no borrower or borrow date, and the logged-in
 administrator is stored as `created_by`. Editing changes only the four user
 editable fields and preserves the system-managed fields.
+
+### Add/Edit Book: validation rules
+
+| Field | Client side (HTML5 / JavaScript) | Server side | Lives in |
+|---|---|---|---|
+| Title | HTML5: required, minlength=2, maxlength=100. JavaScript (book_form.js): rejects a value made only of spaces | max_length=100, MinLengthValidator(2), required (CharField strips spaces) | Book.title field declaration |
+| Author | HTML5: required, maxlength=100, pattern `[A-Za-z .-]+` with a title. JavaScript: spaces-only check | max_length=100, RegexValidator (letters, spaces, dots, hyphens), required | Book.author field declaration |
+| Category | HTML5: required select with the 8 categories | choices are checked; any other value is rejected | Book.category (TextChoices) |
+| Description | HTML5: required, minlength=20, maxlength=500 on a textarea. JavaScript: spaces-only check | max_length=500, MinLengthValidator(20), required | Book.description field declaration |
+| Status, borrower, borrow date, creator | not form fields | set by the view; a tampered POST that includes them has no effect | views_core.py |
+
+Each rule is declared once on the model field; Django renders the matching HTML5
+attribute from the same declaration (the pattern, title and minlength attributes
+are added through the widget `attrs` in `BookForm`).
 
 The form uses Django CSRF protection, server-side errors, HTML validation
 attributes, and the shared client-side validation JavaScript. The browser
@@ -85,15 +120,20 @@ python manage.py check
 
 - The database is SQLite as required by Phase 3.
 - `db.sqlite3` is local development data and is ignored by Git.
-- Member B implements the password-validator class referenced by settings.
-- Member B and Member C provide the named account, catalogue, and management
-  URLs used by the shared templates and redirects.
+- The password-validator class referenced by settings is written by Member B.
+- All administrators share one book catalogue and can edit any book.
+- Editing a book that is currently Borrowed is allowed (text fields only); the
+  status and borrower can never be changed from the edit form.
 - A Django superuser is intended for `/admin/` inspection. The project role
   used by the application pages is still controlled separately by the
   `role` field; a demo administrator should have `role="admin"`.
 # Member B - Accounts and Delivery
 
 ## How to run the project from a clean copy
+
+Requirements: Python 3.10 or newer. requirements.txt pins Django 5.2 (the current
+LTS release); the project was also tested on Django 6.1. If your TA announces a
+different version, change the line in requirements.txt.
 
 1. Unzip the folder and open a terminal inside it (the folder with manage.py).
 2. Create and activate a virtual environment:
@@ -195,9 +235,65 @@ are for instant feedback only: SignUpForm checks uniqueness again on submit.
   default validators (common passwords, similarity) are not enabled.
 - The demo data was created through the same models the site uses; passwords
   are hashed. db.sqlite3 is ignored by Git and is added to the delivery zip.
+# Member C - Browse and Book Lifecycle
 
+## Pages and URLs
 
-# Member C - Catalogue and Book Lifecycle
+| Name | Path | Role | Method |
+|---|---|---|---|
+| catalogue | /books/ | user | GET (search form) |
+| book_detail | /books/<pk>/ | user | GET |
+| borrow | /books/<pk>/borrow/ | user | POST |
+| return_book | /books/<pk>/return/ | user | POST |
+| my_books | /my-books/ | user | GET |
+| manage_books | /manage/books/ | admin | GET |
+| book_delete | /manage/books/<pk>/delete/ | admin | POST |
 
-[PENDING: Member C adds README_parts/C.txt, then re-run:
- cat README_parts/A.txt README_parts/B.txt README_parts/C.txt > README.txt]
+## Search form (BookSearchForm, library/search.py)
+
+| Input | Client side | Server side |
+|---|---|---|
+| title | HTML5 type=search; no other rule | CharField(required=False); icontains |
+| author | HTML5 type=search; no other rule | CharField(required=False); icontains |
+| category | HTML5 select with "All categories" | ChoiceField(required=False) limited to the Book categories; any other value shows an error and is ignored |
+| availability | HTML5 select (All / Available / Borrowed) | ChoiceField(required=False) limited to the two statuses |
+
+The form is submitted with GET, so a result page has a bookmarkable URL, for
+example /books/?title=clean&category=Technology. The view starts from all books
+and chains one .filter() per filled-in field, so the filters combine. The page
+shows the result count, a "no books match" message when nothing is found, a
+"Clear all filters" link, and keeps the entered values in the form. Text is
+trimmed by the CharField.
+
+## Book actions (all POST, CSRF-protected, role-checked, state-checked on the server)
+
+- Borrow: one conditional update,
+  `Book.objects.filter(pk=pk, status='Available').update(...)`. If it changed
+  zero rows, someone borrowed the book first and the user sees an "already
+  borrowed" message. It sets status, borrowed_by and borrow_date together.
+- Return: `filter(pk=pk, borrowed_by=request.user)`, so only the borrower can
+  return a book. It sets the status back to Available and clears the borrower
+  and the date.
+- Delete: `filter(pk=pk, status='Available').delete()`. A Borrowed book is
+  refused with a message that says why (no dialog is shown for it). For an
+  Available book the JavaScript dialog (static/js/admin.js) names the book, says
+  that its data will be deleted permanently and that this cannot be undone, and
+  offers Cancel and Delete; Delete submits a POST form. A book has no related
+  records of its own, so nothing else is deleted with it.
+- An unknown book id gives a 404 page. Plain links never change data (GET on an
+  action URL returns 405). After each action the user is redirected back with a
+  message; the "next" address is followed only if it belongs to this site.
+
+## Assumptions
+
+- The availability filter from Phase 2 is kept in addition to title, author and
+  category. An empty search shows every book.
+- Books are listed in title order in the catalogue and in id order in the admin
+  list.
+- All administrators manage one shared catalogue.
+- Deleting needs JavaScript (for the confirmation dialog). Without it, an
+  Available book cannot be deleted from the site.
+
+## Tests
+
+    python manage.py test library.tests.test_books

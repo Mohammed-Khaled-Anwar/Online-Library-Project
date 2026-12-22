@@ -2,6 +2,10 @@
 
 ## How to run the project from a clean copy
 
+Requirements: Python 3.10 or newer. requirements.txt pins Django 5.2 (the current
+LTS release); the project was also tested on Django 6.1. If your TA announces a
+different version, change the line in requirements.txt.
+
 1. Unzip the folder and open a terminal inside it (the folder with manage.py).
 2. Create and activate a virtual environment:
      python -m venv venv

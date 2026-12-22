@@ -20,23 +20,44 @@ structure, shared layout, home page, and administrator book-entry workflow.
 
 ## Database models
 
-### User
+### accounts.User (extends AbstractUser)
 
-`accounts.User` extends Django's `AbstractUser` and adds the roles `user` and
-`admin`. New users default to the `user` role.
+| Field | Type and rule |
+|---|---|
+| (all AbstractUser fields) | username, email, password (hashed), is_staff, ... |
+| role | CharField with TextChoices: `user` (default) or `admin` |
 
-### Book
+`__str__` shows the username and role. `AUTH_USER_MODEL = 'accounts.User'` was set
+before the first migration.
 
-`library.Book` stores the title, author, category, description, availability
-status, borrower, borrow date, and creating user. Title, author, and
-description rules are enforced by model validators. Borrower deletion
-uses `PROTECT` so a user with borrowed books cannot be deleted accidentally, while
-the creating user uses `SET_NULL` so books remain available if their creator
-is removed. These choices preserve borrowing history and prevent orphaned
-borrower references.
+### library.Book (one row = one borrowable copy)
 
-Status, borrower, borrow date, and creator are system-managed fields and are
-never included in `BookForm`.
+| Field | Type, validators and rule |
+|---|---|
+| id | automatic primary key (the system-generated Book ID) |
+| title | CharField(max_length=100), MinLengthValidator(2) |
+| author | CharField(max_length=100), RegexValidator: letters, spaces, dots, hyphens |
+| category | CharField with TextChoices: Fiction, Self-development, Business, Classic literature, Science, History, Technology, Finance |
+| description | TextField(max_length=500), MinLengthValidator(20) |
+| status | CharField with TextChoices `Available` (default) or `Borrowed` |
+| borrowed_by | ForeignKey(User), null, on_delete=PROTECT, related_name `borrowed_books` |
+| borrow_date | DateTimeField, null |
+| created_by | ForeignKey(User), null, on_delete=SET_NULL, related_name `created_books` |
+
+`__str__` shows the title. A database CheckConstraint
+(`book_status_borrower_consistent`) guarantees that a book is Borrowed only
+when it has a borrower and Available only when it has none, whichever code
+writes the data.
+
+on_delete choices:
+
+- `borrowed_by` uses PROTECT: a user who still holds a borrowed book cannot be
+  deleted by accident, so a Borrowed book never points at a missing user.
+- `created_by` uses SET_NULL: books must survive when the administrator who
+  added them is removed; only the "created by" information is lost.
+
+Status, borrower, borrow date and creator are system-managed fields and are
+never included in `BookForm`. Both models are registered in `admin.py`.
 
 ## Shared access control
 
@@ -59,6 +80,20 @@ The workflow validates all submitted data through `BookForm`. New books are
 created as `Available`, with no borrower or borrow date, and the logged-in
 administrator is stored as `created_by`. Editing changes only the four user
 editable fields and preserves the system-managed fields.
+
+### Add/Edit Book: validation rules
+
+| Field | Client side (HTML5 / JavaScript) | Server side | Lives in |
+|---|---|---|---|
+| Title | HTML5: required, minlength=2, maxlength=100. JavaScript (book_form.js): rejects a value made only of spaces | max_length=100, MinLengthValidator(2), required (CharField strips spaces) | Book.title field declaration |
+| Author | HTML5: required, maxlength=100, pattern `[A-Za-z .-]+` with a title. JavaScript: spaces-only check | max_length=100, RegexValidator (letters, spaces, dots, hyphens), required | Book.author field declaration |
+| Category | HTML5: required select with the 8 categories | choices are checked; any other value is rejected | Book.category (TextChoices) |
+| Description | HTML5: required, minlength=20, maxlength=500 on a textarea. JavaScript: spaces-only check | max_length=500, MinLengthValidator(20), required | Book.description field declaration |
+| Status, borrower, borrow date, creator | not form fields | set by the view; a tampered POST that includes them has no effect | views_core.py |
+
+Each rule is declared once on the model field; Django renders the matching HTML5
+attribute from the same declaration (the pattern, title and minlength attributes
+are added through the widget `attrs` in `BookForm`).
 
 The form uses Django CSRF protection, server-side errors, HTML validation
 attributes, and the shared client-side validation JavaScript. The browser
@@ -85,9 +120,10 @@ python manage.py check
 
 - The database is SQLite as required by Phase 3.
 - `db.sqlite3` is local development data and is ignored by Git.
-- Member B implements the password-validator class referenced by settings.
-- Member B and Member C provide the named account, catalogue, and management
-  URLs used by the shared templates and redirects.
+- The password-validator class referenced by settings is written by Member B.
+- All administrators share one book catalogue and can edit any book.
+- Editing a book that is currently Borrowed is allowed (text fields only); the
+  status and borrower can never be changed from the edit form.
 - A Django superuser is intended for `/admin/` inspection. The project role
   used by the application pages is still controlled separately by the
   `role` field; a demo administrator should have `role="admin"`.
