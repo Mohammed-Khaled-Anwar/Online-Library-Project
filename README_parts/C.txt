@@ -1,0 +1,62 @@
+# Member C - Browse and Book Lifecycle
+
+## Pages and URLs
+
+| Name | Path | Role | Method |
+|---|---|---|---|
+| catalogue | /books/ | user | GET (search form) |
+| book_detail | /books/<pk>/ | user | GET |
+| borrow | /books/<pk>/borrow/ | user | POST |
+| return_book | /books/<pk>/return/ | user | POST |
+| my_books | /my-books/ | user | GET |
+| manage_books | /manage/books/ | admin | GET |
+| book_delete | /manage/books/<pk>/delete/ | admin | POST |
+
+## Search form (BookSearchForm, library/search.py)
+
+| Input | Client side | Server side |
+|---|---|---|
+| title | HTML5 type=search; no other rule | CharField(required=False); icontains |
+| author | HTML5 type=search; no other rule | CharField(required=False); icontains |
+| category | HTML5 select with "All categories" | ChoiceField(required=False) limited to the Book categories; any other value shows an error and is ignored |
+| availability | HTML5 select (All / Available / Borrowed) | ChoiceField(required=False) limited to the two statuses |
+
+The form is submitted with GET, so a result page has a bookmarkable URL, for
+example /books/?title=clean&category=Technology. The view starts from all books
+and chains one .filter() per filled-in field, so the filters combine. The page
+shows the result count, a "no books match" message when nothing is found, a
+"Clear all filters" link, and keeps the entered values in the form. Text is
+trimmed by the CharField.
+
+## Book actions (all POST, CSRF-protected, role-checked, state-checked on the server)
+
+- Borrow: one conditional update,
+  `Book.objects.filter(pk=pk, status='Available').update(...)`. If it changed
+  zero rows, someone borrowed the book first and the user sees an "already
+  borrowed" message. It sets status, borrowed_by and borrow_date together.
+- Return: `filter(pk=pk, borrowed_by=request.user)`, so only the borrower can
+  return a book. It sets the status back to Available and clears the borrower
+  and the date.
+- Delete: `filter(pk=pk, status='Available').delete()`. A Borrowed book is
+  refused with a message that says why (no dialog is shown for it). For an
+  Available book the JavaScript dialog (static/js/admin.js) names the book, says
+  that its data will be deleted permanently and that this cannot be undone, and
+  offers Cancel and Delete; Delete submits a POST form. A book has no related
+  records of its own, so nothing else is deleted with it.
+- An unknown book id gives a 404 page. Plain links never change data (GET on an
+  action URL returns 405). After each action the user is redirected back with a
+  message; the "next" address is followed only if it belongs to this site.
+
+## Assumptions
+
+- The availability filter from Phase 2 is kept in addition to title, author and
+  category. An empty search shows every book.
+- Books are listed in title order in the catalogue and in id order in the admin
+  list.
+- All administrators manage one shared catalogue.
+- Deleting needs JavaScript (for the confirmation dialog). Without it, an
+  Available book cannot be deleted from the site.
+
+## Tests
+
+    python manage.py test library.tests.test_books

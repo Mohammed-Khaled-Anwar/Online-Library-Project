@@ -1,97 +1,74 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="View details and availability for a book in the Online Library."
-    />
-    <title>Book Details | Online Library</title>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/book_details.css" />
-  </head>
+{% extends "base.html" %}
+{% load static %}
 
-  <body>
-    <header class="site-header">
-      <nav class="navbar" aria-label="Primary navigation">
-        <a href="index.html" class="brand">
-          <img
-            src="images/book-logo-template_23-2149676836.avif"
-            alt="Online Library logo"
-          />
-          <span>Online Library</span>
-        </a>
+{% block title %}{{ book.title }} | Online Library{% endblock %}
 
-        <div class="nav-links" id="nav-links"></div>
-      </nav>
-    </header>
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/book_details.css' %}" />
+{% endblock %}
 
-    <p id="page-message" role="status" hidden></p>
-    <main class="details-page" hidden>
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="Catalogue.html">Book Catalogue</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Book Details</span>
-      </nav>
+{% block content %}
+  <div class="details-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'catalogue' %}">Book Catalogue</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Book Details</span>
+    </nav>
 
-      <div class="empty-state" id="not-found" role="status">
-        <h2>Book not found</h2>
-        <p>The requested book is not available in the catalogue.</p>
-        <a href="Catalogue.html">Back to catalogue</a>
+    <section class="details-card" aria-labelledby="book-title">
+      <div class="details-cover cover-blue" aria-hidden="true">
+        <span>{{ book.title }}</span>
+        <small>{{ book.author }}</small>
       </div>
-      <section class="details-card" id="book-detail" aria-labelledby="book-title" hidden>
-        <div class="details-cover cover-blue" id="book-cover" aria-hidden="true">
-          <span data-field="cover-title"></span>
-          <small data-field="cover-author"></small>
+
+      <div class="details-content">
+        <div class="details-topline">
+          <span class="status {{ book.status|lower }}">{{ book.status }}</span>
+          <span class="book-id">Book ID {{ book.pk }}</span>
         </div>
 
-        <div class="details-content">
-          <div class="details-topline">
-            <span class="status" id="book-status"></span>
-            <span class="book-id" id="book-id"></span>
-          </div>
+        <h1 id="book-title">{{ book.title }}</h1>
+        <p class="author">Written by <span>{{ book.author }}</span></p>
 
-          <h1 id="book-title" data-field="title"></h1>
-          <p class="author">Written by <span data-field="author"></span></p>
-
-          <div class="book-meta" aria-label="Book information">
-            <div><span>Category</span><strong data-field="category"></strong></div>
-            <div>
-              <span>Availability</span
-              ><strong id="availability-text"></strong>
-            </div>
-          </div>
-
-          <div class="description-section">
-            <h2>About this book</h2>
-            <p data-field="description"></p>
-          </div>
-
-          <div class="action-panel">
-            <div>
-              <strong id="action-heading"></strong>
-              <p id="action-hint"></p>
-            </div>
-            <button type="button" class="borrow-button" id="action-button"></button>
-          </div>
-
-          <div class="details-links">
-            <a href="Catalogue.html">&larr; Back to catalogue</a>
-            <a href="borrowed_book.html">View my borrowed books</a>
+        <div class="book-meta" aria-label="Book information">
+          <div><span>Category</span><strong>{{ book.category }}</strong></div>
+          <div>
+            <span>Availability</span>
+            <strong{% if book.status == "Available" %} class="available-text"{% endif %}>{{ book.status }}</strong>
           </div>
         </div>
-      </section>
 
-    </main>
+        <div class="description-section">
+          <h2>About this book</h2>
+          <p>{{ book.description }}</p>
+        </div>
 
-    <footer class="footer">
-      <p>&copy; 2026 Online Library. All Rights Reserved.</p>
-    </footer>
-    <script src="Js/storage.js" defer></script>
-    <script src="Js/auth.js" defer></script>
-    <script src="Js/validation.js" defer></script>
-    <script src="Js/nav.js" defer></script>
-    <script src="Js/book_details.js" defer></script>
-  </body>
-</html>
+        <div class="action-panel">
+          {% if book.status == "Available" %}
+            <div><strong>This book is available</strong><p>Borrow it to add it to your borrowed books.</p></div>
+            <form method="post" action="{% url 'borrow' book.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}" />
+              <button type="submit" class="borrow-button">Borrow book</button>
+            </form>
+          {% elif book.borrowed_by_id == user.id %}
+            <div><strong>You have borrowed this book</strong><p>Return it when you are finished reading.</p></div>
+            <form method="post" action="{% url 'return_book' book.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}" />
+              <button type="submit" class="borrow-button">Return book</button>
+            </form>
+          {% else %}
+            <div><strong>This book is currently borrowed</strong><p>It will become available after it is returned.</p></div>
+            <button type="button" class="borrow-button disabled-button" disabled>Currently borrowed</button>
+          {% endif %}
+        </div>
+
+        <div class="details-links">
+          <a href="{% url 'catalogue' %}">&larr; Back to catalogue</a>
+          <a href="{% url 'my_books' %}">View my borrowed books</a>
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
