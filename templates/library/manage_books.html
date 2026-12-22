@@ -1,112 +1,85 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard - Online Library</title>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/admin.css" />
-  </head>
+{% extends "base.html" %}
+{% load static %}
 
-  <body>
-    <nav class="navbar" aria-label="Primary navigation">
-      <a href="admin.html" class="brand">
-        <img
-          src="images/book-logo-template_23-2149676836.avif"
-          alt="Library Logo"
-        />
-        <span>Online Library</span>
-      </a>
+{% block title %}Admin Dashboard | Online Library{% endblock %}
 
-      <div class="nav-links" id="nav-links"></div>
-    </nav>
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
 
-    <p id="page-message" role="status" hidden></p>
-    <main class="admin-container" hidden>
-      <div class="admin-header">
-        <div>
-          <h1>Admin Dashboard</h1>
-          <p>Welcome back, Admin!</p>
-        </div>
+{% block extra_js %}
+  <script src="{% static 'js/admin.js' %}" defer></script>
+{% endblock %}
 
-        <a href="book_form.html" class="add-book-btn"> + Add New Book </a>
+{% block content %}
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>Welcome back, {{ user.username }}!</p>
       </div>
+      <a href="{% url 'book_create' %}" class="add-book-btn">+ Add New Book</a>
+    </div>
 
-      <div class="admin-stats">
-        <div class="stat-card">
-          <h3>Total Books</h3>
-          <p id="stat-total">0</p>
-        </div>
+    <div class="admin-stats">
+      <div class="stat-card"><h3>Total Books</h3><p>{{ total }}</p></div>
+      <div class="stat-card"><h3>Available Books</h3><p>{{ available }}</p></div>
+      <div class="stat-card"><h3>Borrowed Books</h3><p>{{ borrowed }}</p></div>
+    </div>
 
-        <div class="stat-card">
-          <h3>Available Books</h3>
-          <p id="stat-available">0</p>
-        </div>
-
-        <div class="stat-card">
-          <h3>Borrowed Books</h3>
-          <p id="stat-borrowed">0</p>
-        </div>
-      </div>
-
-      <div class="admin-books">
-        <h2>Book Management</h2>
-
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Book Title</th>
-                <th>Author</th>
-                <th>Category</th>
-                <th>Status</th>
-                <th>Borrower</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody id="book-table-body"></tbody>
-          </table>
-          <template id="book-row-template">
+    <div class="admin-books">
+      <h2>Book Management</h2>
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-              <td data-field="id"></td>
-              <td data-field="title"></td>
-              <td data-field="author"></td>
-              <td data-field="category"></td>
-              <td><span data-field="status"></span></td>
-              <td data-field="borrower"></td>
-              <td>
-                <a href="book_form.html" class="edit-btn" data-action="edit">Edit</a>
-                <button type="button" class="delete-btn" data-action="delete">Delete</button>
-              </td>
+              <th>ID</th><th>Book Title</th><th>Author</th><th>Category</th>
+              <th>Status</th><th>Borrower</th><th>Actions</th>
             </tr>
-          </template>
-        </div>
+          </thead>
+          <tbody>
+            {% for book in books %}
+              <tr>
+                <td>{{ book.pk }}</td>
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.category }}</td>
+                <td><span class="admin-{{ book.status|lower }}">{{ book.status }}</span></td>
+                <td>{{ book.borrowed_by.username|default:"Not borrowed yet" }}</td>
+                <td>
+                  <a href="{% url 'book_edit' book.pk %}" class="edit-btn">Edit</a>
+                  {% if book.status == "Available" %}
+                    <button type="button" class="delete-btn" data-title="{{ book.title }}" data-url="{% url 'book_delete' book.pk %}">Delete</button>
+                  {% else %}
+                    {# No dialog for a borrowed book: the server refuses and says why. #}
+                    <form method="post" action="{% url 'book_delete' book.pk %}" class="inline-form">
+                      {% csrf_token %}
+                      <button type="submit" class="delete-btn">Delete</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <div class="empty-state" id="empty-state" role="status">
+    </div>
+
+    {% if not books %}
+      <div class="empty-state" role="status">
         <h2>No books in the catalogue</h2>
         <p>Add a book to make it available to readers.</p>
       </div>
-      <dialog id="delete-dialog">
-    <h3>Confirm Deletion</h3>
+    {% endif %}
 
-    <p id="dialog-text"></p>
-
-    <div class="dialog-buttons">
+    <dialog id="delete-dialog">
+      <h3>Confirm Deletion</h3>
+      <p id="dialog-text"></p>
+      <form method="post" id="delete-form" class="dialog-buttons">
+        {% csrf_token %}
         <button type="button" id="dialog-cancel">Cancel</button>
-        <button type="button" id="dialog-confirm">Delete book</button>
-    </div>
-</dialog>
-    </main>
-
-    <footer class="footer">
-      <p>&copy; 2026 Online Library. All Rights Reserved.</p>
-    </footer>
-    <script src="Js/storage.js" defer></script>
-    <script src="Js/auth.js" defer></script>
-    <script src="Js/validation.js" defer></script>
-    <script src="Js/nav.js" defer></script>
-    <script src="Js/admin.js" defer></script>
-  </body>
-</html>
+        <button type="submit" id="dialog-confirm">Delete</button>
+      </form>
+    </dialog>
+  </div>
+{% endblock %}

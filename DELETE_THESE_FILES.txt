@@ -1,0 +1,4 @@
+Member C: after copying the files in this zip into the repo, remove the three
+retired Phase 2 scripts (they still use the deleted browser-storage code):
+
+  git rm static/js/catalogue.js static/js/book_details.js static/js/borrowed_book.js
