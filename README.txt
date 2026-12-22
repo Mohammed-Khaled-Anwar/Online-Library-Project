@@ -1,8 +1,55 @@
-# Member A - Foundation and Book Entry
+# Team Contributions
+
+## Ahmed Yasser Elrewiny
+
+- Build the Add/Edit Book pages using a Django ModelForm with server-side validation.
+- Register the models in Django admin and integrate the team's work.
+
+Files: library/forms.py, library/views_core.py, templates/library/book_form.html, accounts/admin.py, library/admin.py
+
+## Sham Yaser Sabouni
+
+- Set up the Django project and the custom User and Book models with migrations.
+- Build base.html, the role-based navbar and the Home page.
+- Implement shared role-based access control.
+
+Files: config/, accounts/models.py, library/models.py, the migrations/ folders, templates/base.html, templates/_navbar.html, templates/library/home.html, accounts/decorators.py
+
+## Mohamed Eslam Mohamed Elsarawy
+
+- Implement My Borrowed Books from the database, with an empty-state message.
+- Implement Return as a CSRF-protected POST, allowed only for the borrower.
+
+Files: library/views_books.py, library/urls_books.py, templates/library/my_books.html
+
+## Mohamed Khaled Anwar
+
+- Build sign-up, login and logout using Django forms and sessions.
+- Add server-side account validation, including a strong password validator and username/email availability checks.
+- Prepare the demo data and assemble the README.
+
+Files: accounts/forms.py, accounts/views.py, accounts/urls.py, accounts/validators.py, templates/accounts/, README.txt, db.sqlite3
+
+## Omar Nasser Farag
+
+- Implement the Book Details page, with a 404 page for unknown IDs.
+- Implement safe Borrow using a conditional update to prevent double borrowing.
+
+Files: library/views_books.py, library/urls_books.py, templates/library/book_detail.html
+
+## Ahmed Awad Idris
+
+- Implement the book catalogue with combined title, author, category and availability filters.
+- Build the admin book list with status and borrower username.
+- Implement Delete with a confirmation dialog and block deleting borrowed books.
+
+Files: library/search.py, library/views_books.py, templates/library/catalogue.html, templates/library/manage_books.html, static/js/admin.js
+
+# Foundation and Book Entry
 
 ## Responsibilities completed
 
-Member A implemented the Django foundation, database models, shared project
+This section covers the Django foundation, database models, shared project
 structure, shared layout, home page, and administrator book-entry workflow.
 
 ## Project foundation
@@ -101,7 +148,7 @@ validation is only user feedback; the server validation remains authoritative.
 
 ## Testing
 
-Run the Member A tests with:
+Run the book-entry tests with:
 
 ```text
 python manage.py test library.tests.test_entry
@@ -120,14 +167,14 @@ python manage.py check
 
 - The database is SQLite as required by Phase 3.
 - `db.sqlite3` is local development data and is ignored by Git.
-- The password-validator class referenced by settings is written by Member B.
+- The password-validator class referenced by settings is in accounts/validators.py.
 - All administrators share one book catalogue and can edit any book.
 - Editing a book that is currently Borrowed is allowed (text fields only); the
   status and borrower can never be changed from the edit form.
 - A Django superuser is intended for `/admin/` inspection. The project role
   used by the application pages is still controlled separately by the
   `role` field; a demo administrator should have `role="admin"`.
-# Member B - Accounts and Delivery
+# Accounts and Delivery
 
 ## How to run the project from a clean copy
 
@@ -233,9 +280,8 @@ are for instant feedback only: SignUpForm checks uniqueness again on submit.
   names that differ only by case.
 - The only password rule is the project's StrongPasswordValidator; Django's
   default validators (common passwords, similarity) are not enabled.
-- The demo data was created through the same models the site uses; passwords
-  are hashed. db.sqlite3 is ignored by Git and is added to the delivery zip.
-# Member C - Browse and Book Lifecycle
+- The demo data was entered through the site; passwords are stored hashed. db.sqlite3 is ignored by Git and is added to the delivery zip.
+# Browse and Book Lifecycle
 
 ## Pages and URLs
 
