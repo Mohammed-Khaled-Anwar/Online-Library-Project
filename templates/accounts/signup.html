@@ -1,121 +1,96 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign Up - Online Library</title>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/authantication.css" />
-  </head>
+{% extends "base.html" %}
+{% load static %}
 
-  <body>
-    <nav class="navbar">
-      <a href="index.html" class="brand">
-        <img
-          src="images/book-logo-template_23-2149676836.avif"
-          alt="Library Logo"
-        />
-        <span>Online Library</span>
-      </a>
+{% block title %}Sign Up | Online Library{% endblock %}
 
-      <div class="nav-links" id="nav-links"></div>
-    </nav>
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/authantication.css' %}" />
+{% endblock %}
 
-    <p id="page-message" role="status" hidden></p>
-    <main class="login-container" id="auth-content" hidden>
-      <div class="login-box">
-        <h1>Create Account</h1>
+{% block extra_js %}
+  <script src="{% static 'js/validation.js' %}" defer></script>
+  <script src="{% static 'js/signup.js' %}" defer></script>
+{% endblock %}
 
-        <p>Join our library and discover your next favorite book.</p>
+{% block content %}
+  <div class="login-container">
+    <div class="login-box">
+      <h1>Create Account</h1>
+      <p>Join our library and discover your next favorite book.</p>
 
-        <form id="signup-form">
-          <div class="form-group">
-            <label for="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              placeholder="Choose a username"
-              required
-              minlength="3"
-              maxlength="20"
-              pattern="[A-Za-z0-9_]+"
-              title="Use 3–20 letters, numbers, or underscores."
-            />
-          </div>
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
 
-          <div class="form-group">
-            <label for="email">Email Address</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="Enter your email"
-              required
-            />
-          </div>
+      <form
+        method="post"
+        id="signup-form"
+        data-check-username-url="{% url 'check_username' %}"
+        data-check-email-url="{% url 'check_email' %}"
+      >
+        {% csrf_token %}
 
-          <div class="form-group">
-            <label>Account Type</label>
-            <div class="role-options">
-              <label for="role-user">
-                <input type="radio" id="role-user" name="role" value="user" checked required />
-                User
-              </label>
-              <label for="role-admin">
-                <input type="radio" id="role-admin" name="role" value="admin" />
-                Admin
-              </label>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Create a password"
-              required
-              minlength="8"
-              pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}"
-              title="Use at least 8 characters with an uppercase letter, a lowercase letter, and a number."
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="confirm-password">Confirm Password</label>
-            <input
-              type="password"
-              id="confirm-password"
-              name="confirm_password"
-              placeholder="Confirm your password"
-              aria-describedby="password-match-error"
-              aria-invalid="false"
-              required
-            />
-            <small id="password-match-error" class="field-error" role="alert" hidden>
-              Passwords do not match.
-            </small>
-          </div>
-
-          <button type="submit" class="login-button">Create Account</button>
-        </form>
-
-        <div class="register-link">
-          Already have an account?
-          <a href="Login.html">Login</a>
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
         </div>
 
-        <div class="back-home">
-          <a href="index.html">Back to Home</a>
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}">Email Address</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
         </div>
+
+        <div class="form-group">
+          <label>Account Type</label>
+          <div class="role-options">
+            {% for radio in form.role %}
+              <label for="{{ radio.id_for_label }}">
+                {{ radio.tag }} {{ radio.choice_label }}
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in form.role.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}
+          <p class="role-hint" id="id_password1_helptext">{{ form.password1.help_text }}</p>
+          {% for error in form.password1.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+          {{ form.password2 }}
+          <small id="password-match-error" class="field-error" role="alert" hidden>
+            Passwords do not match.
+          </small>
+          {% for error in form.password2.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="login-button">Create Account</button>
+      </form>
+
+      <div class="register-link">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
       </div>
-    </main>
-    <script src="Js/storage.js" defer></script>
-    <script src="Js/auth.js" defer></script>
-    <script src="Js/validation.js" defer></script>
-    <script src="Js/nav.js" defer></script>
-    <script src="Js/signup.js" defer></script>
-  </body>
-</html>
+
+      <div class="back-home">
+        <a href="{% url 'home' %}">Back to Home</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

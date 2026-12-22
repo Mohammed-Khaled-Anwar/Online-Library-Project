@@ -29,7 +29,7 @@ structure, shared layout, home page, and administrator book-entry workflow.
 
 `library.Book` stores the title, author, category, description, availability
 status, borrower, borrow date, and creating user. Title, author, and
-description rules are enforced by model validators. Borrower deletion is
+description rules are enforced by model validators. Borrower deletion
 uses `PROTECT` so a user with borrowed books cannot be deleted accidentally, while
 the creating user uses `SET_NULL` so books remain available if their creator
 is removed. These choices preserve borrowing history and prevent orphaned

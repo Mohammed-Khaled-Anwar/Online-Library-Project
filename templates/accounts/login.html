@@ -1,72 +1,58 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login - Online Library</title>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/authantication.css" />
-  </head>
+{% extends "base.html" %}
+{% load static %}
 
-  <body>
-    <nav class="navbar">
-      <a href="index.html" class="brand">
-        <img
-          src="images/book-logo-template_23-2149676836.avif"
-          alt="Library Logo"
-        />
-        <span>Online Library</span>
-      </a>
+{% block title %}Login | Online Library{% endblock %}
 
-      <div class="nav-links" id="nav-links"></div>
-    </nav>
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/authantication.css' %}" />
+{% endblock %}
 
-    <p id="page-message" role="status" hidden></p>
-    <main class="login-container" id="auth-content" hidden>
-      <div class="login-box">
-        <h1>Welcome Back</h1>
-        <p>Login to access your library account.</p>
+{% block extra_js %}
+  <script src="{% static 'js/validation.js' %}" defer></script>
+  <script src="{% static 'js/login.js' %}" defer></script>
+{% endblock %}
 
-        <form id="login-form">
-          <div class="form-group">
-            <label for="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              placeholder="Enter your username"
-              required
-            />
-          </div>
+{% block content %}
+  <div class="login-container">
+    <div class="login-box">
+      <h1>Welcome Back</h1>
+      <p>Login to access your library account.</p>
 
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              required
-            />
-          </div>
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
 
-          <button type="submit" class="login-button">Login</button>
-        </form>
+      <form method="post" id="login-form">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
 
-        <div class="register-link">
-          Don't have an account?
-          <a href="signUp.html">Create Account</a>
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
         </div>
 
-        <div class="back-home">
-          <a href="index.html">Back to Home</a>
+        <div class="form-group">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
         </div>
+
+        <button type="submit" class="login-button">Login</button>
+      </form>
+
+      <div class="register-link">
+        Don't have an account?
+        <a href="{% url 'signup' %}">Create Account</a>
       </div>
-    </main>
-    <script src="Js/storage.js" defer></script>
-    <script src="Js/auth.js" defer></script>
-    <script src="Js/validation.js" defer></script>
-    <script src="Js/nav.js" defer></script>
-    <script src="Js/login.js" defer></script>
-  </body>
-</html>
+
+      <div class="back-home">
+        <a href="{% url 'home' %}">Back to Home</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

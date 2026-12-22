@@ -75,9 +75,16 @@
     if (!password || !confirmation) return;
 
     function checkMatch() {
-      var passwordsDiffer = confirmation.value && password.value !== confirmation.value;
+      var passwordsDiffer = Boolean(
+        confirmation.value && password.value !== confirmation.value
+      );
+      // Report the mismatch the same way the browser reports its own checks,
+      // so the browser blocks the submit and shows the message.
+      confirmation.setCustomValidity(
+        passwordsDiffer ? "Passwords do not match." : ""
+      );
       if (errorMessage) errorMessage.hidden = !passwordsDiffer;
-      confirmation.setAttribute("aria-invalid", String(Boolean(passwordsDiffer)));
+      confirmation.setAttribute("aria-invalid", String(passwordsDiffer));
     }
 
     password.addEventListener("input", checkMatch);

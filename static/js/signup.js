@@ -1,70 +1,70 @@
 (function () {
   "use strict";
 
-  if (LibraryAuth.redirectIfSignedIn()) return;
-
   var form = document.getElementById("signup-form");
-  var content = document.getElementById("auth-content");
-  content.hidden = false;
+  if (!form || !window.LibraryValidation) return;
 
-  LibraryValidation.initializeWhitespaceChecks(
-    form,
-    'input[name="username"], input[name="email"]'
-  );
-  LibraryValidation.initializePasswordMatch(form);
+  // Password match: the field names Django's UserCreationForm uses.
+  LibraryValidation.initializePasswordMatch(form, "password1", "password2");
 
-  form.addEventListener("input", function () {
-    LibraryValidation.showMessage("");
-  });
+  // Uniqueness checks ask the server (yes/no only) while the user types and
+  // report the answer with setCustomValidity. The server checks again on
+  // submit, so this is only instant feedback.
+  function watchUniqueness(field, url, takenMessage) {
+    if (!field || !url) return;
+    var timer = null;
+    var requestNumber = 0;
 
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    LibraryValidation.trimTextFields(
-      form,
-      'input[name="username"], input[name="email"]'
-    );
-    if (!form.reportValidity()) return;
-    if (form.elements.password.value !== form.elements.confirm_password.value) {
-      form.elements.confirm_password.focus();
-      return;
+    function looksComplete() {
+      var value = field.value;
+      if (!value) return false;
+      if (field.minLength > 0 && value.length < field.minLength) return false;
+      if (field.maxLength > 0 && value.length > field.maxLength) return false;
+      if (field.pattern && !new RegExp("^(?:" + field.pattern + ")$").test(value)) {
+        return false;
+      }
+      return field.type !== "email" || /^\S+@\S+\.\S+$/.test(value);
     }
 
-    var username = form.elements.username.value;
-    var email = form.elements.email.value;
-    var password = form.elements.password.value;
-    var users = LibraryStorage.getAll("users");
-    var normalizedUsername = username.toLowerCase();
-    var normalizedEmail = email.toLowerCase();
-    var role = form.elements.role.value;
-    var duplicate = users.find(function (user) {
-      return user.username.toLowerCase() === normalizedUsername ||
-        user.email.toLowerCase() === normalizedEmail;
+    function check() {
+      var myRequest = ++requestNumber;
+      if (!looksComplete()) {
+        field.setCustomValidity("");
+        return;
+      }
+      fetch(url + "?value=" + encodeURIComponent(field.value), {
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+      })
+        .then(function (response) {
+          return response.ok ? response.json() : { taken: false };
+        })
+        .then(function (data) {
+          if (myRequest !== requestNumber) return; // an older answer
+          field.setCustomValidity(data.taken ? takenMessage : "");
+        })
+        .catch(function () {
+          if (myRequest === requestNumber) field.setCustomValidity("");
+        });
+    }
+
+    field.addEventListener("input", function () {
+      field.setCustomValidity("");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(check, 300);
     });
+    field.addEventListener("change", check);
+    if (field.value) check();
+  }
 
-    if (duplicate) {
-      LibraryValidation.showMessage(
-        duplicate.username.toLowerCase() === normalizedUsername
-          ? "That username is already registered."
-          : "That email address is already registered.",
-        "error"
-      );
-      return;
-    }
-
-    try {
-      var passwordHash = await LibraryAuth.hashPassword(password);
-      LibraryStorage.insert("users", {
-        username: username,
-        email: email,
-        password: passwordHash,
-        role: role,
-      });
-      window.location.href = "Login.html?message=account-created";
-    } catch (error) {
-      LibraryValidation.showMessage(
-        "Your account could not be saved. Open this project through localhost and try again.",
-        "error"
-      );
-    }
-  });
+  watchUniqueness(
+    form.elements.username,
+    form.dataset.checkUsernameUrl,
+    "That username is already registered."
+  );
+  watchUniqueness(
+    form.elements.email,
+    form.dataset.checkEmailUrl,
+    "That email address is already registered."
+  );
 })();

@@ -155,3 +155,16 @@
   min-height: auto;
 }
 
+
+.login-box .form-errors {
+  text-align: center;
+}
+
+.login-box .field-error {
+  margin: 7px 0 0;
+}
+
+.role-options label {
+  margin-bottom: 0;
+  font-weight: 400;
+}
