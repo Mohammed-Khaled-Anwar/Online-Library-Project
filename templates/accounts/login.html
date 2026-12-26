@@ -42,6 +42,14 @@
           {% endfor %}
         </div>
 
+        <div class="remember-me">
+          {{ form.remember_me }}
+          <label for="{{ form.remember_me.id_for_label }}">{{ form.remember_me.label }}</label>
+          {% for error in form.remember_me.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
         <button type="submit" class="login-button">Login</button>
       </form>
 

@@ -82,6 +82,18 @@
         {% endfor %}
       </div>
 
+      {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Catalogue pages">
+          {% if page_obj.has_previous %}
+            <a href="?{% if search_query %}{{ search_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+          {% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?{% if search_query %}{{ search_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+
       {% if not total %}
         <div class="empty-state" role="status">
           <div class="empty-icon" aria-hidden="true">&#128218;</div>

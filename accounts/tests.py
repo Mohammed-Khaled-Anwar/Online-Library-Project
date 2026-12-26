@@ -5,6 +5,7 @@ tests use stub views for those three names and run against their own URLconf.
 """
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.test import TestCase, override_settings
 from django.urls import include, path, reverse
@@ -100,6 +101,7 @@ class SignUpFormTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("password2", form.errors)
 
+
     def test_weak_password_is_rejected_on_the_server(self):
         for password in ("short1A", "alllowercase1", "ALLUPPERCASE1", "NoDigitsHere"):
             with self.subTest(password=password):
@@ -120,6 +122,24 @@ class SignUpFormTests(TestCase):
         password = form["password1"].as_widget()
         self.assertIn('minlength="8"', password)
         self.assertIn("pattern=", password)
+
+
+class DatabaseUniquenessTests(TestCase):
+    def test_username_is_case_insensitive_unique_in_database(self):
+        User.objects.create_user("Reader", "one@example.com", GOOD_PASSWORD)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                User.objects.create_user("reader", "two@example.com", GOOD_PASSWORD)
+
+    def test_email_is_case_insensitive_unique_in_database(self):
+        User.objects.create_user("reader_one", "One@Example.com", GOOD_PASSWORD)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                User.objects.create_user(
+                    "reader_two", "one@example.COM", GOOD_PASSWORD
+                )
 
 
 @override_settings(ROOT_URLCONF=__name__, ALLOWED_HOSTS=["testserver"])
@@ -244,6 +264,25 @@ class LoginLogoutTests(TestCase):
         from django.conf import settings
 
         self.assertTrue(settings.SESSION_EXPIRE_AT_BROWSER_CLOSE)
+
+    def test_login_without_remember_me_uses_browser_session(self):
+        self.client.post(
+            reverse("login"), {"username": "reader", "password": GOOD_PASSWORD}
+        )
+        self.assertTrue(self.client.session.get_expire_at_browser_close())
+
+    def test_login_with_remember_me_uses_persistent_session(self):
+        self.client.post(
+            reverse("login"),
+            {
+                "username": "reader",
+                "password": GOOD_PASSWORD,
+                "remember_me": "on",
+            },
+        )
+        session = self.client.session
+        self.assertFalse(session.get_expire_at_browser_close())
+        self.assertEqual(session.get_expiry_age(), 60 * 60 * 24 * 14)
 
 
 @override_settings(ROOT_URLCONF=__name__, ALLOWED_HOSTS=["testserver"])

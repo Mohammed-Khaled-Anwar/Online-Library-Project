@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -30,10 +31,22 @@ def catalogue(request):
     if form.is_valid():
         books = form.filter(books)
 
+    count = books.count()
+    page_obj = Paginator(books, 12).get_page(request.GET.get("page"))
+    search_params = request.GET.copy()
+    search_params.pop("page", None)
+
     return render(
         request,
         "library/catalogue.html",
-        {"books": books, "form": form, "count": books.count(), "total": total},
+        {
+            "books": page_obj,
+            "page_obj": page_obj,
+            "form": form,
+            "count": count,
+            "total": total,
+            "search_query": search_params.urlencode(),
+        },
     )
 
 

@@ -155,6 +155,56 @@ class CatalogueAndListTests(TestCase):
         self.assertContains(response, "Clear all filters")
         self.assertContains(response, 'value="zzzz"')
 
+    def test_catalogue_paginates_and_keeps_search_filters(self):
+        for number in range(11):
+            Book.objects.create(
+                title=f"Page Book {number:02d}",
+                author="Test Author",
+                category="Technology",
+                description="A sufficiently long description for this test book.",
+            )
+
+        self.client.force_login(self.reader)
+        response = self.client.get(
+            reverse("catalogue"),
+            {"title": "Page", "category": "Technology", "page": "2"},
+        )
+
+        self.assertEqual(response.context["count"], 11)
+        self.assertEqual(response.context["page_obj"].number, 1)
+        self.assertEqual(len(response.context["page_obj"]), 11)
+        self.assertNotContains(response, "Next")
+
+        for number in range(12):
+            Book.objects.create(
+                title=f"Page Book Extra {number:02d}",
+                author="Test Author",
+                category="Technology",
+                description="A sufficiently long description for this test book.",
+            )
+        response = self.client.get(
+            reverse("catalogue"),
+            {"title": "Page", "category": "Technology", "page": "2"},
+        )
+        self.assertEqual(response.context["count"], 23)
+        self.assertEqual(response.context["page_obj"].number, 2)
+        self.assertContains(response, "page=1")
+        self.assertContains(response, "title=Page")
+        self.assertContains(response, "category=Technology")
+
+    def test_catalogue_invalid_page_uses_last_page(self):
+        for number in range(12):
+            Book.objects.create(
+                title=f"Paged Book {number:02d}",
+                author="Test Author",
+                category="Technology",
+                description="A sufficiently long description for this test book.",
+            )
+
+        self.client.force_login(self.reader)
+        response = self.client.get(reverse("catalogue"), {"page": "999"})
+        self.assertEqual(response.context["page_obj"].number, 2)
+
     def test_empty_catalogue_message(self):
         Book.objects.all().delete()
         self.client.force_login(self.reader)

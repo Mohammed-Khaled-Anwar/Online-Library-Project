@@ -226,7 +226,9 @@ sign-up page is redirected to their own home page.
 
 Logout (/accounts/logout/) accepts POST only (a small form with a CSRF token in
 the navbar) and redirects to the login page. Sessions are database-backed and
-end when the browser closes (SESSION_EXPIRE_AT_BROWSER_CLOSE = True).
+end when the browser closes (SESSION_EXPIRE_AT_BROWSER_CLOSE = True). The login
+page also offers an optional "Remember me for 14 days" checkbox; when selected,
+the session uses Django's persistent session-cookie lifetime.
 
 No view ever gives a self-registered user is_staff or is_superuser; the role is
 the only privilege field a sign-up can set and it is checked against the two
@@ -274,8 +276,9 @@ are for instant feedback only: SignUpForm checks uniqueness again on submit.
   and Phase 3 briefs require ("the role picked on the sign-up form").
   Administrators of the site are not Django staff: only the superuser can open
   /admin/.
-- Usernames and emails are unique ignoring case. Uniqueness is enforced in the
-  form (a friendly error) rather than by a database constraint.
+- Usernames and non-empty emails are unique ignoring case. The form gives a
+  friendly error, and database constraints enforce the same rule for writes
+  that bypass the form.
 - Login ignores the case of the username because sign-up already forbids two
   names that differ only by case.
 - The only password rule is the project's StrongPasswordValidator; Django's
@@ -309,7 +312,9 @@ example /books/?title=clean&category=Technology. The view starts from all books
 and chains one .filter() per filled-in field, so the filters combine. The page
 shows the result count, a "no books match" message when nothing is found, a
 "Clear all filters" link, and keeps the entered values in the form. Text is
-trimmed by the CharField.
+trimmed by the CharField. Results are paginated at 12 books per page, and page
+links preserve the active search filters. Invalid page numbers safely resolve
+to the last available page.
 
 ## Book actions (all POST, CSRF-protected, role-checked, state-checked on the server)
 

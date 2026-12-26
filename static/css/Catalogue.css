@@ -214,6 +214,28 @@ h1 {
   gap: 18px;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+  color: #475569;
+  font-weight: 700;
+}
+
+.pagination a {
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+.pagination a:hover {
+  background: #eff6ff;
+}
+
 .book-card {
   display: grid;
   grid-template-columns: 105px 1fr;

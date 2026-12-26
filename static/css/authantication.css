@@ -97,6 +97,24 @@
   background: var(--blue);
 }
 
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.remember-me input {
+  width: auto;
+  min-height: 0;
+}
+
+.remember-me label {
+  cursor: pointer;
+}
+
 .admin-button {
   margin-top: 11px;
   background: #334155;

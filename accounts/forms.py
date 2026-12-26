@@ -100,7 +100,13 @@ class SignUpForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
-    """AuthenticationForm with one generic error for every failed login."""
+    """AuthenticationForm with generic errors and an optional persistent session."""
+
+    remember_me = forms.BooleanField(
+        required=False,
+        label="Remember me for 14 days",
+        widget=forms.CheckboxInput,
+    )
 
     error_messages = {
         "invalid_login": "Invalid username or password.",
